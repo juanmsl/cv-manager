@@ -26,12 +26,15 @@ Electron, React 18, Vite 5 and TypeScript ([ADR-0001](decisions.md#adr-0001)). P
 | Part | Responsibility |
 | --- | --- |
 | `electron/main.cjs` | Window, menu, dialogs, reading and writing `.cv` files, PDF export |
+| `electron/links.cjs` | Which links may leave the app; nothing else loads in its window |
 | `electron/updater.cjs` | Finding, verifying and installing new versions ([ADR-0025](decisions.md#adr-0025)) |
 | `electron/i18n.cjs` | Strings for native menus and dialogs |
 | `electron/preload.cjs` | The only bridge: exposes `window.cvApi` |
 | `src/` | The interface. It has no Node.js access |
 
 The interface asks for anything from the system through `window.cvApi`. A new capability needs a handler in `main.cjs`, a method in `preload.cjs` and its type in `src/state.tsx`.
+
+The window never leaves the app's own page: web and mail links open in the browser, and any other is ignored. The interface can only overwrite files the person opened or saved through macOS.
 
 | IPC channels | Used for |
 | --- | --- |

@@ -682,7 +682,7 @@ Start and end dates were free text ("2021"), so every template printed whatever 
 
 - **Status:** Accepted
 - **Date:** 2026-11-06
-- **Updated:** 2026-12-31: describes what happens when the checksum file is missing.
+- **Updated:** 2026-12-31: the checksum file is required.
 
 ### Context
 
@@ -695,7 +695,7 @@ The usual tool, `electron-updater` (Squirrel.Mac), only works with apps signed w
 A small updater in the main process (`electron/updater.cjs`):
 
 1. **Check:** GitHub's `releases/latest` API for `juanmsl/cv-manager`, compared with `app.getVersion()` (semver). Pre-releases are not offered. It runs 4 seconds after launch, every 6 hours while the app is open, and from **CV Manager → Check for Updates…**. Only GitHub is contacted; no CV or personal data is sent.
-2. **Download:** the release's `.dmg`, with progress, verified against the release's `SHA256SUMS.txt`. If a release has no such file, the current code skips this check.
+2. **Download:** the release's `.dmg`, with progress, verified against the release's `SHA256SUMS.txt`. A release without that file is not installed.
 3. **Prepare:** the `.dmg` is mounted read-only (`hdiutil`), `CV Manager.app` is copied to a temporary folder (`ditto`), and its `CFBundleShortVersionString` and signature (`codesign --verify --deep`) are checked.
 4. **Install:** when the app quits, a detached shell script waits for the process to end, moves the installed app aside, copies the new one into its place, restores the old one if the copy fails, and reopens it when the person chose **Restart and update**. The new app is not quarantined because the download is made by the app itself, not by a browser.
    - Unsaved changes still go through the usual "Save changes?" dialog before quitting.
