@@ -36,6 +36,7 @@ pnpm dev:website     # website at http://localhost:4321
 | `pnpm dev:desktop` / `pnpm dev:website` | Runs one app |
 | `pnpm build` | Builds every app (`apps/*/dist`) |
 | `pnpm lint` | ESLint in every app |
+| `pnpm test` | Tests of the desktop app (Vitest) |
 | `pnpm typecheck` | TypeScript (`tsc`, `astro check`) in every app |
 | `pnpm dist:desktop` | Builds the macOS `.dmg` (`apps/desktop/release/`) |
 
@@ -51,3 +52,7 @@ Everything is indexed in [`docs/`](docs/README.md):
 - [Architecture](docs/architecture.md): how both apps are built.
 - [Design](docs/design.md): the design system and the CV templates.
 - [Decisions](docs/decisions.md): why things are the way they are. Read the related one before changing something it covers.
+
+## License
+
+[MIT](LICENSE)

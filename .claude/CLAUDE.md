@@ -12,7 +12,7 @@ Documentation is indexed in `docs/README.md`: `context.md` (product), `project.m
 - **Read this file before working in the repo.** It does not load by itself in every environment (for example, cloud sessions that reach the repo through a linked computer), so open it first.
 - Answer Juan in Spanish. Code, comments, docs, ADRs, READMEs, commit messages and PRs are in English. What end users see is written in Spanish first: `src/i18n/es.ts` is the base, and `en.ts` and `pt.ts` (and the website's `src/i18n/ui.ts`) get the same strings translated.
 - One branch and one PR per piece of work: branch off `main` (`feat/…`, `fix/…`, `chore/…`), keep all of the work on it, and don't split it into several PRs.
-- When the work is done and checked (`pnpm lint`, `pnpm typecheck`, and a build or test of what changed), commit, push and open the PR without asking. Juan reviews and merges; never merge, and never push to `main`.
+- When the work is done and checked (`pnpm lint`, `pnpm typecheck`, `pnpm test`, and a build of what changed), commit, push and open the PR without asking. Juan reviews and merges; never merge, and never push to `main`.
   - `git push -u origin <branch>`
   - `gh pr create --base main --title "<conventional commit title>" --body-file <file>`. Keep PR bodies in `Claude outputs/` (git-ignored).
   - If this environment can't push or reach GitHub, say so and give Juan those exact commands to run.
@@ -34,12 +34,13 @@ pnpm dev:desktop        # desktop app in development mode (macOS)
 pnpm dev:website        # website at http://localhost:4321
 pnpm lint               # ESLint, --max-warnings 0, every app
 pnpm typecheck          # tsc / astro check, every app
+pnpm test               # Vitest, desktop app
 pnpm build              # every app
 pnpm dist:desktop       # .dmg in apps/desktop/release/ (macOS)
 pnpm --filter @cv-manager/desktop reparar:electron   # reinstall a broken Electron binary
 ```
 
-Run `pnpm lint` and `pnpm typecheck` before saying a change is done (see Working agreements). CI (`lint-typecheck-build.yml`) runs lint, type check and build on every pull request.
+Run `pnpm lint` and `pnpm typecheck` before saying a change is done (see Working agreements). CI (`lint-typecheck-build.yml`) runs lint, type check, tests and build on every pull request.
 
 ## Desktop app (`apps/desktop`)
 

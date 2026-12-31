@@ -39,5 +39,8 @@ jobs:
       - name: Lint and type check
         run: pnpm turbo run lint typecheck --continue
 
+      - name: Test
+        run: pnpm turbo run test
+
       - name: Build
         run: pnpm turbo run build

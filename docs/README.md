@@ -22,6 +22,7 @@ Everything about CV Manager, by topic. Start with the context, then open what yo
 ## Elsewhere in the repository
 
 - [`README.md`](../README.md): overview and quick start.
+- [`LICENSE`](../LICENSE): MIT.
 - [`CHANGELOG.md`](../CHANGELOG.md): what changed in each version of the desktop app.
 - [`.claude/CLAUDE.md`](../.claude/CLAUDE.md): working agreements for AI assistants.
 - [`.github/release-notes.md`](../.github/release-notes.md): download and first-launch steps added to every release.

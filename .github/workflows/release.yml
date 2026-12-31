@@ -68,8 +68,8 @@ jobs:
           node --version
           pnpm install --frozen-lockfile
 
-      - name: Lint and type check
-        run: pnpm turbo run lint typecheck --filter=@cv-manager/desktop
+      - name: Lint, type check and test
+        run: pnpm turbo run lint typecheck test --filter=@cv-manager/desktop
 
       # Same as `pnpm dist` (vite build + electron-builder, ad-hoc signed, ADR-0003).
       # --publish never: the release is created by the next job, not by electron-builder.
