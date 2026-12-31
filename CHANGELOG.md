@@ -3,6 +3,24 @@
 Versions of the CV Manager desktop app. Each section is generated from the pull requests
 merged since the previous release (see ADR-0021).
 
+## [0.3.0] - 2026-12-31
+
+### What's Changed
+* chore: add .claude/CLAUDE.md with project context and working rules by @juanmsl in https://github.com/juanmsl/cv-manager/pull/19
+* docs: consolidate project documentation and decisions in docs/ by @juanmsl in https://github.com/juanmsl/cv-manager/pull/20
+* fix(desktop): open links outside the app and require the update checksum by @juanmsl in https://github.com/juanmsl/cv-manager/pull/21
+* test(desktop): add Vitest and the MIT license by @juanmsl in https://github.com/juanmsl/cv-manager/pull/22
+* chore(desktop): upgrade to Electron 45 and electron-builder 26 by @juanmsl in https://github.com/juanmsl/cv-manager/pull/23
+* chore: upgrade Vite, React, ESLint and TypeScript by @juanmsl in https://github.com/juanmsl/cv-manager/pull/24
+* chore(website): upgrade to Astro 7 by @juanmsl in https://github.com/juanmsl/cv-manager/pull/25
+* refactor(desktop): move the main process to TypeScript by @juanmsl in https://github.com/juanmsl/cv-manager/pull/26
+* refactor(desktop): one template registry and smaller files by @juanmsl in https://github.com/juanmsl/cv-manager/pull/27
+* refactor: share the design tokens between the app and the website by @juanmsl in https://github.com/juanmsl/cv-manager/pull/28
+* feat(desktop): sign with Developer ID and notarize releases by @juanmsl in https://github.com/juanmsl/cv-manager/pull/29
+
+
+**Full Changelog**: https://github.com/juanmsl/cv-manager/compare/v0.2.0...v0.3.0
+
 ## [0.2.0] - 2026-11-06
 
 ### What's Changed
