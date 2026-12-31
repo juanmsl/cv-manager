@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { period } from '../sample';
+import { period } from '../dates';
 import { hl, type TemplateProps, dateFormat, Rich } from './shared';
 import { Achievements, contactItems } from './parts';
 import './Ejecutivo.css';

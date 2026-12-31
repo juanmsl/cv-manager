@@ -153,9 +153,10 @@ Your CV never leaves your Mac; the app only contacts GitHub, to look for updates
 ## Project structure
 
 - `electron/` — native window, menu, `.cv` files and PDF export (`printToPDF`).
+- `shared/` — types shared by the interface and the main process.
 - `src/views/` — the three views: template selector, details (cards) and export.
-- `src/templates/` — the CV templates (measured in pt, identical to the PDF).
-- `src/styles/app.css` — app tokens and styles (Boutique Minimalist, plum accent).
+- `src/templates/` — the CV templates (measured in pt, identical to the PDF), declared in `registry.ts`.
+- `src/styles/` — app tokens and styles (Boutique Minimalist, plum accent), one file per area; `app.css` sets their order.
 - `cv-templates/` — reference mockups for the templates.
 - `build/` — app and document icons used for packaging.
 - `docs/PRODUCT.md` — product context.

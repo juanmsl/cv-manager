@@ -3,7 +3,7 @@
 // aptitudes, idiomas) y una columna principal (nombre, titular, ubicación,
 // extracto, experiencia, educación). Funciona con LinkedIn en español, inglés y portugués.
 import type { CvData, Education, Experience, Language, Link, Skill } from '../types';
-import { uid } from '../sample';
+import { uid } from '../cv';
 import { makeT, type T } from '../i18n';
 
 export interface PdfLine {

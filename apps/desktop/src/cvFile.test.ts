@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isDirty, parseCvFile, serialize } from './cvFile';
-import { DEFAULT_COLORS, initialState } from './sample';
+import { initialState } from './sample';
+import { DEFAULT_COLORS } from './templates/registry';
 
 const file = (content: string) => ({ path: '/tmp/jhon.cv', name: 'jhon.cv', content });
 const open = (document: unknown) => parseCvFile(file(JSON.stringify({ format: 'cv-manager', version: 1, document })), null, 'es');

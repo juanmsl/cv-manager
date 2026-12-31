@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { period } from '../sample';
+import { period } from '../dates';
 import { CvPhoto, hl, type TemplateProps, dateFormat, Rich } from './shared';
 import { Achievements, contactItems, linkItems } from './parts';
 import './Marco.css';

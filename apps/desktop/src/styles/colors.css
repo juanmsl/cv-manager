@@ -1,0 +1,49 @@
+/* Colores */
+.swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.swatch-row label {
+  flex: 1;
+}
+.swatch {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  overflow: hidden;
+  flex: none;
+}
+.swatch input {
+  position: absolute;
+  inset: -6px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: default;
+}
+.hex {
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.presets {
+  display: flex;
+  gap: 8px;
+}
+.preset {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  cursor: default;
+}
+.preset[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--bg-window), 0 0 0 3.5px var(--accent);
+}

@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import type { CvApi } from '../shared/api';
 import type { AppState, CvData } from './types';
-import { EMPTY_DATA, initialState, sampleData, suggestFileName } from './sample';
+import { EMPTY_DATA, suggestFileName } from './cv';
+import { initialState, sampleData } from './sample';
 import { detectLang, type Lang } from './i18n';
 
 declare global {

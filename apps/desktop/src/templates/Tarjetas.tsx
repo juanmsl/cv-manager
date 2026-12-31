@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { PiBookOpenText, PiBriefcase, PiGlobeSimple, PiNotePencil, PiSparkle, PiUser } from 'react-icons/pi';
-import { period } from '../sample';
+import { period } from '../dates';
 import { hl, type TemplateProps, dateFormat, Rich } from './shared';
 import { Achievements, contactItems, linkItems } from './parts';
 import './Tarjetas.css';

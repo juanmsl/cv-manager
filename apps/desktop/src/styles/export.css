@@ -1,0 +1,98 @@
+/* 3 · Exportar ------------------------------------------------------------ */
+.export {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.desk {
+  background: var(--bg-desk);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 24px;
+  gap: 14px;
+}
+.desk-foot {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.inspector {
+  border-left: 0.5px solid var(--line-separator);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+.inspector-group {
+  padding: 18px 20px;
+  border-bottom: 0.5px solid var(--line-separator);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.inspector-group h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.inspector-group:last-of-type {
+  border-bottom: 0;
+}
+.inspector-actions {
+  margin-top: auto;
+  padding: 16px 20px 20px;
+  border-top: 0.5px solid var(--line-separator);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kbd-hint {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.status svg {
+  color: #6f8a6b;
+}
+.status.is-warning svg {
+  color: var(--accent);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  background: var(--text-primary);
+  color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+  font-size: 12px;
+  animation: toast-in 280ms var(--ease-out);
+  z-index: 10;
+}
+.toast .btn--link {
+  color: #d9cfe3;
+}
+.toast.is-error {
+  background: var(--danger);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}

@@ -1,0 +1,161 @@
+/* 1 · Columna oscura ------------------------------------------------------ */
+.cv-columna {
+  background: linear-gradient(to right, var(--cv-primary) 214pt, #fff 214pt);
+}
+.col-grid {
+  display: grid;
+  grid-template-columns: 214pt 1fr;
+  min-height: var(--page-h);
+}
+.col-photo {
+  height: 250pt;
+}
+.col-side {
+  color: var(--cv-accent);
+}
+.col-side-body {
+  padding: 26pt 28pt 32pt;
+}
+.col-name {
+  font-size: 30pt;
+  line-height: 31pt;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.col-title {
+  font-size: 11pt;
+  opacity: 0.85;
+  margin-top: 6pt;
+}
+.col-rule {
+  border: 0;
+  height: 1.5pt;
+  width: 32pt;
+  background: var(--cv-accent);
+  margin: 6pt 0 14pt;
+}
+.col-rule--wide {
+  width: 44pt;
+  margin: 12pt 0 10pt;
+}
+.col-links {
+  font-size: 8.5pt;
+  line-height: 13pt;
+  opacity: 0.8;
+}
+.col-side-sec {
+  margin-top: 30pt;
+}
+.col-side-sec h2 {
+  font-size: 15pt;
+  font-weight: 700;
+}
+.col-side-sec dt {
+  font-size: 7.5pt;
+  opacity: 0.6;
+}
+.col-side-sec dd {
+  font-size: 9pt;
+  margin-bottom: 11pt;
+  word-break: break-word;
+}
+.col-bars li,
+.col-skills li {
+  display: grid;
+  grid-template-columns: 76pt 1fr;
+  align-items: center;
+  font-size: 9pt;
+  margin-bottom: 7pt;
+}
+.col-bars i,
+.col-skills i {
+  display: block;
+  height: 5pt;
+  background: color-mix(in srgb, var(--cv-accent) 18%, transparent);
+}
+.col-bars b,
+.col-skills b {
+  display: block;
+  height: 100%;
+  background: var(--cv-accent);
+}
+.col-main {
+  padding: 40pt 36pt 40pt 32pt;
+}
+.col-main section {
+  margin-bottom: 26pt;
+}
+.col-h {
+  font-size: 17pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--cv-primary);
+}
+.col-h::after {
+  content: '';
+  display: block;
+  width: 32pt;
+  height: 2pt;
+  background: var(--cv-primary);
+  margin: 6pt 0 14pt;
+}
+.col-profile {
+  font-size: 8.8pt;
+  line-height: 14pt;
+}
+.col-row {
+  display: grid;
+  grid-template-columns: 118pt 1fr;
+  gap: 14pt;
+  margin-bottom: 15pt;
+}
+.col-row-meta strong {
+  display: block;
+  font-size: 8.5pt;
+  font-weight: 600;
+  color: var(--cv-primary);
+  line-height: 11pt;
+  margin-bottom: 3pt;
+}
+.col-row-meta span {
+  display: block;
+  font-size: 8pt;
+  line-height: 12pt;
+}
+.col-row-desc {
+  font-size: 8.5pt;
+  line-height: 13pt;
+}
+.col-row-desc ul {
+  margin-top: 4pt;
+}
+.col-row-desc li {
+  padding-left: 9pt;
+  position: relative;
+}
+.col-row-desc li::before {
+  content: '';
+  position: absolute;
+  left: 1pt;
+  top: 5.5pt;
+  width: 3pt;
+  height: 3pt;
+  border-radius: 50%;
+  background: currentColor;
+}
+.col-skills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16pt;
+}
+.col-skills li {
+  grid-template-columns: 72pt 1fr;
+  font-size: 8.5pt;
+  color: var(--cv-primary);
+}
+.col-skills i {
+  background: #e1e1e4;
+}
+.col-skills b {
+  background: var(--cv-primary);
+}
