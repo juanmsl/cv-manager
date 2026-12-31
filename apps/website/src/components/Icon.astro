@@ -1,9 +1,41 @@
 ---
-// Íconos Phosphor (los mismos de la app) renderizados como SVG estático en el build.
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import * as Pi from 'react-icons/pi';
-import type { IconType } from 'react-icons';
+// Íconos Phosphor (los mismos de la app), incrustados como SVG en el build.
+// Para usar uno nuevo: importarlo y agregarlo a ICONS.
+import addressBook from '@phosphor-icons/core/assets/regular/address-book.svg?raw';
+import briefcase from '@phosphor-icons/core/assets/regular/briefcase.svg?raw';
+import caretDown from '@phosphor-icons/core/assets/regular/caret-down.svg?raw';
+import check from '@phosphor-icons/core/assets/regular/check.svg?raw';
+import dotsSixVertical from '@phosphor-icons/core/assets/regular/dots-six-vertical.svg?raw';
+import downloadSimple from '@phosphor-icons/core/assets/regular/download-simple.svg?raw';
+import floppyDisk from '@phosphor-icons/core/assets/regular/floppy-disk.svg?raw';
+import githubLogo from '@phosphor-icons/core/assets/regular/github-logo.svg?raw';
+import graduationCap from '@phosphor-icons/core/assets/regular/graduation-cap.svg?raw';
+import laptop from '@phosphor-icons/core/assets/regular/laptop.svg?raw';
+import linkedinLogo from '@phosphor-icons/core/assets/regular/linkedin-logo.svg?raw';
+import quotes from '@phosphor-icons/core/assets/regular/quotes.svg?raw';
+import translate from '@phosphor-icons/core/assets/regular/translate.svg?raw';
+import userCircle from '@phosphor-icons/core/assets/regular/user-circle.svg?raw';
+import wifiSlash from '@phosphor-icons/core/assets/regular/wifi-slash.svg?raw';
+import wrench from '@phosphor-icons/core/assets/regular/wrench.svg?raw';
+
+const ICONS = {
+  'address-book': addressBook,
+  briefcase,
+  'caret-down': caretDown,
+  check,
+  'dots-six-vertical': dotsSixVertical,
+  'download-simple': downloadSimple,
+  'floppy-disk': floppyDisk,
+  'github-logo': githubLogo,
+  'graduation-cap': graduationCap,
+  laptop,
+  'linkedin-logo': linkedinLogo,
+  quotes,
+  translate,
+  'user-circle': userCircle,
+  'wifi-slash': wifiSlash,
+  wrench,
+};
 
 interface Props {
   name: string;
@@ -12,9 +44,9 @@ interface Props {
 }
 
 const { name, size = 16, class: className } = Astro.props;
-const Comp = (Pi as Record<string, IconType>)[name];
-if (!Comp) throw new Error(`Unknown Phosphor icon: ${name}`);
-const svg = renderToStaticMarkup(createElement(Comp, { size, 'aria-hidden': true, focusable: 'false' }));
+const source = (ICONS as Record<string, string>)[name];
+if (!source) throw new Error(`Unknown Phosphor icon: ${name}`);
+const svg = source.replace('<svg ', `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false" `);
 ---
 
 <span class:list={['icon', className]} set:html={svg} />

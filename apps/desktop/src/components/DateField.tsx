@@ -1,7 +1,7 @@
 // Campo de fecha con selector propio: año, año y mes, o fecha completa.
 // Guarda texto ISO parcial ("2021", "2021-03", "2021-03-15", ver dates.ts);
 // cada plantilla decide cómo mostrarlo.
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useT } from '../i18n';
 import {
@@ -65,7 +65,7 @@ export function DateField({ label, value, onChange, placeholder, disabled }: Pro
       {open &&
         createPortal(
           <Picker
-            anchor={button.current}
+            anchor={button}
             value={parsed}
             label={label}
             onChange={onChange}
@@ -89,7 +89,7 @@ function Picker({
   onPick,
   onClose,
 }: {
-  anchor: HTMLElement | null;
+  anchor: RefObject<HTMLElement | null>;
   value: PartialDate | null;
   label: string;
   /** Cambia el valor sin cerrar el selector. */
@@ -109,8 +109,8 @@ function Picker({
 
   // Debajo del campo; arriba si no cabe. Fijo en la ventana para no recortarse dentro de la ficha.
   useLayoutEffect(() => {
-    if (!anchor || !box.current) return;
-    const a = anchor.getBoundingClientRect();
+    if (!anchor.current || !box.current) return;
+    const a = anchor.current.getBoundingClientRect();
     const b = box.current.getBoundingClientRect();
     const below = a.bottom + 6 + b.height <= window.innerHeight - 8;
     setPos({
@@ -123,7 +123,7 @@ function Picker({
   useEffect(() => {
     const down = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (!box.current?.contains(target) && !anchor?.contains(target)) onClose(false);
+      if (!box.current?.contains(target) && !anchor.current?.contains(target)) onClose(false);
     };
     const scroll = (e: Event) => {
       if (!box.current?.contains(e.target as Node)) onClose(false);

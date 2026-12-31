@@ -21,7 +21,7 @@ const DATA = SAMPLE[lang];
 const cards = [
   {
     id: 'exp1',
-    icon: 'PiBriefcase',
+    icon: 'briefcase',
     title: t('section.experience'),
     summary: 'Pagos Andinos',
     box: EXP1_BOX,
@@ -33,7 +33,7 @@ const cards = [
   },
   {
     id: 'exp2',
-    icon: 'PiBriefcase',
+    icon: 'briefcase',
     title: t('section.experience'),
     summary: 'Mercado Ágil',
     box: { left: 38.7, top: 33.9, width: 56.9, height: 6.9 },
@@ -45,7 +45,7 @@ const cards = [
   },
   {
     id: 'name',
-    icon: 'PiUserCircle',
+    icon: 'user-circle',
     title: t('card.personal'),
     summary: 'Jhon Doe',
     box: { left: 3.1, top: 33, width: 28.8, height: 12.5 },
@@ -78,11 +78,11 @@ const metaParts = t('hero.meta')
       <p class="lead">{t('hero.sub')}</p>
       <div class="ctas">
         <a class="btn btn--primary" href={DOWNLOAD_URL}>
-          <Icon name="PiDownloadSimple" size={18} />
+          <Icon name="download-simple" size={18} />
           {t('cta.download')}
         </a>
         <a class="btn btn--secondary" href={REPO_URL}>
-          <Icon name="PiGithubLogo" size={18} />
+          <Icon name="github-logo" size={18} />
           {t('cta.github')}
         </a>
       </div>
@@ -110,11 +110,11 @@ const metaParts = t('hero.meta')
                 aria-controls={`card-${c.id}-${lang}`}
                 data-target={c.id}
               >
-                <Icon name="PiDotsSixVertical" size={14} class="grip" />
+                <Icon name="dots-six-vertical" size={14} class="grip" />
                 <Icon name={c.icon} size={18} class="card-icon" />
                 <span class="card-title">{c.title}</span>
                 <span class="card-sum">{c.summary}</span>
-                <Icon name="PiCaretDown" size={14} class="caret" />
+                <Icon name="caret-down" size={14} class="caret" />
               </button>
             </h2>
             <div class="card-body" id={`card-${c.id}-${lang}`} hidden={i !== 0}>

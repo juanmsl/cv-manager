@@ -19,7 +19,7 @@ flowchart LR
 
 ## Desktop app
 
-Electron, React 18, Vite 5 and TypeScript ([ADR-0001](decisions.md#adr-0001)). Paths are relative to `apps/desktop`.
+Electron, React 19, Vite 8 and TypeScript ([ADR-0001](decisions.md#adr-0001)). Paths are relative to `apps/desktop`.
 
 ### Processes
 
@@ -105,12 +105,12 @@ Astro 5 with static output ([ADR-0018](decisions.md#adr-0018)). Paths are relati
 | `src/pages/index.astro` | The only page: the landing, once per language |
 | `src/layouts/Layout.astro` | `<head>`, language script, scroll animations |
 | `src/components/Landing.astro` | Composes the sections |
-| `src/components/Icon.astro` | Phosphor icons turned into static SVG during the build |
+| `src/components/Icon.astro` | Phosphor icons, embedded as SVG during the build |
 | `src/i18n/ui.ts` | Strings, section anchors and download links |
 | `src/i18n/sample.ts` | Sample CV texts shown on the page |
 | `src/assets/` | CV images exported from the desktop app, per language |
 
-The page contains the three languages and CSS shows one. An inline script picks it before the first paint: saved choice, then browser language, then English ([ADR-0020](decisions.md#adr-0020)). React is used only while building, to render the icons; the page ships none.
+The page contains the three languages and CSS shows one. An inline script picks it before the first paint: saved choice, then browser language, then English ([ADR-0020](decisions.md#adr-0020)).
 
 ## What must stay in sync
 

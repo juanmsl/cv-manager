@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { UpdateToast } from './components/UpdateToast';
 import { PiX } from 'react-icons/pi';
 import { useDocument } from './document';
+import { useLatest } from './hooks';
 import { LANGS, useT, type Lang } from './i18n';
 import { useCv } from './state';
 import { TEMPLATES } from './sample';
@@ -23,10 +24,9 @@ export function App() {
   const [step, setStep] = useState<Step>('templates');
 
   const [exportTrigger, setExportTrigger] = useState(0);
-  const [importTrigger, setImportTrigger] = useState(0);
+  const [importOpen, setImportOpen] = useState(false);
   const doc = useDocument();
-  const docRef = useRef(doc);
-  docRef.current = doc;
+  const docRef = useLatest(doc);
 
   // Al abrir un .cv se muestra la vista Datos.
   useEffect(() => {
@@ -42,7 +42,7 @@ export function App() {
         docRef.current.save(action === 'save-as');
       } else if (action === 'import') {
         setStep('editor');
-        setImportTrigger((n) => n + 1);
+        setImportOpen(true);
       } else if (action === 'export') {
         setStep('export');
         setExportTrigger((n) => n + 1);
@@ -63,7 +63,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [docRef]);
 
   if (!ready) return null;
 
@@ -122,7 +122,7 @@ export function App() {
         </header>
 
         {step === 'templates' && <TemplateSelector onContinue={() => setStep('editor')} />}
-        {step === 'editor' && <Editor importTrigger={importTrigger} onImportHandled={() => setImportTrigger(0)} />}
+        {step === 'editor' && <Editor importOpen={importOpen} setImportOpen={setImportOpen} />}
         {step === 'export' && <Export onBack={() => setStep('editor')} trigger={exportTrigger} onTriggerHandled={() => setExportTrigger(0)} />}
       </div>
 

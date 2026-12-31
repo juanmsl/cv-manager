@@ -16,7 +16,7 @@ export async function extractLines(data: ArrayBuffer): Promise<PdfLine[]> {
   const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs');
   (globalThis as unknown as { pdfjsWorker: unknown }).pdfjsWorker = worker;
 
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(data), isEvalSupported: false }).promise;
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(data) }).promise;
   const lines: PdfLine[] = [];
 
   for (let p = 1; p <= doc.numPages; p++) {

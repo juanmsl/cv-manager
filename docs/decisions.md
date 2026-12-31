@@ -90,7 +90,7 @@ The goal is a macOS app that opens from an icon like any native app, built with 
 ### Decision
 
 - **Electron** (version policy in [ADR-0027](#adr-0027)) as the native shell: window with `titleBarStyle: hiddenInset`, native menu and system dialogs.
-- **React 18 + TypeScript** for the UI; **Vite 5** for development and builds (`base: './'` so it loads from disk).
+- **React + TypeScript** for the UI; **Vite** for development and builds (`base: './'` so it loads from disk).
 - Strict process separation: the renderer has no Node access (`contextIsolation: true`, `nodeIntegration: false`); everything goes through `electron/preload.cjs` (`window.cvApi`) and IPC channels in `electron/main.cjs`.
 - The PDF is produced with `webContents.printToPDF` (see [ADR-0007](#adr-0007)), so what you see is what prints.
 - No state or styling libraries: state lives in React Context (`src/state.tsx`, `src/document.tsx`) and styles are plain CSS.
@@ -433,7 +433,7 @@ The project only had `tsc` as a local check, run by hand. With pull requests on 
 
 ### Decision
 
-- **ESLint 9** with flat config (`eslint.config.mjs`):
+- **ESLint** with flat config (`eslint.config.mjs`):
   - `src/**/*.{ts,tsx}`: `@eslint/js` recommended, `typescript-eslint` recommended and `eslint-plugin-react-hooks` recommended (browser globals). Unused variables are errors unless prefixed with `_`.
   - `electron/**/*.cjs`, `scripts/**`: `@eslint/js` recommended with Node globals (CommonJS or ESM as appropriate).
   - `eslint-plugin-react-refresh` is not used: context providers intentionally export hooks and helpers next to components.

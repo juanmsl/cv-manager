@@ -81,10 +81,12 @@ export function Export({
 
   // ⌘E desde el menú de la app.
   useEffect(() => {
-    if (trigger > 0) {
+    if (trigger === 0) return;
+    const id = window.setTimeout(() => {
       onTriggerHandled?.(); // consumir el aviso para que no se repita al volver a esta vista
       run();
-    }
+    });
+    return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trigger]);
 
