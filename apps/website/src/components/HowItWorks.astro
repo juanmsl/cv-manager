@@ -29,13 +29,13 @@ const templates = TEMPLATES.map((tpl) => ({
 
 // Secciones del editor con el número de elementos de los datos de ejemplo.
 const sections = [
-  ['PiUserCircle', t('section.personal'), 2],
-  ['PiQuotes', t('section.profile'), 1],
-  ['PiAddressBook', t('section.contact'), 5],
-  ['PiBriefcase', t('section.experience'), 3],
-  ['PiGraduationCap', t('section.education'), 2],
-  ['PiWrench', t('section.skills'), 4],
-  ['PiTranslate', t('section.languages'), 3],
+  ['user-circle', t('section.personal'), 2],
+  ['quotes', t('section.profile'), 1],
+  ['address-book', t('section.contact'), 5],
+  ['briefcase', t('section.experience'), 3],
+  ['graduation-cap', t('section.education'), 2],
+  ['wrench', t('section.skills'), 4],
+  ['translate', t('section.languages'), 3],
 ] as const;
 
 const tabs: Key[] = ['step.templates', 'step.editor', 'step.export'];
@@ -58,7 +58,7 @@ const pct = (n: number) => `${n}%`;
               <p>{t((['how.t.body', 'how.d.body', 'how.e.body'] as Key[])[step])}</p>
               {step === 1 && (
                 <span class="chip" aria-hidden="true">
-                  <Icon name="PiLinkedinLogo" size={14} />
+                  <Icon name="linkedin-logo" size={14} />
                   {t('how.d.import')}
                 </span>
               )}
@@ -86,7 +86,7 @@ const pct = (n: number) => `${n}%`;
                 <div class="editor">
                   <ul class="sidebar">
                     {sections.map(([icon, label, count]) => (
-                      <li class:list={{ 'is-on': icon === 'PiBriefcase' }}>
+                      <li class:list={{ 'is-on': icon === 'briefcase' }}>
                         <Icon name={icon} size={16} />
                         <span>{label}</span>
                         <small>{count}</small>

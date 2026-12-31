@@ -50,7 +50,7 @@ export function UpdateToast() {
   };
   const v = { version: s.version ?? '' };
 
-  let body: ReactNode = null;
+  let body: ReactNode;
   let actions: ReactNode = null;
   switch (s.status) {
     case 'checking':

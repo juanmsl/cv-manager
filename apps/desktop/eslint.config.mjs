@@ -38,7 +38,7 @@ export default defineConfig(
 
   // Scripts de Node (ESM) y configuración
   {
-    files: ['scripts/**/*.mjs', 'eslint.config.mjs', 'vite.config.ts'],
+    files: ['scripts/**/*.mjs', 'eslint.config.mjs', 'vite.config.mts'],
     extends: [js.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,
@@ -47,7 +47,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['vite.config.ts'],
+    files: ['vite.config.mts'],
     extends: [...tseslint.configs.recommended],
   },
 );

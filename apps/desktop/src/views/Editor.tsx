@@ -42,11 +42,11 @@ const ICONS: Record<SectionId, IconType> = {
 };
 
 export function Editor({
-  importTrigger = 0,
-  onImportHandled,
+  importOpen,
+  setImportOpen,
 }: {
-  importTrigger?: number;
-  onImportHandled?: () => void;
+  importOpen: boolean;
+  setImportOpen: (open: boolean) => void;
 }) {
   const { state, startBlank, set } = useCv();
   const doc = useDocument();
@@ -55,13 +55,6 @@ export function Editor({
   const [section, setSection] = useState<SectionId>('personal');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [pageH, setPageH] = useState(PAGE_MIN_H_PT);
-  const [importOpen, setImportOpen] = useState(false);
-  useEffect(() => {
-    if (importTrigger > 0) {
-      setImportOpen(true);
-      onImportHandled?.(); // consumir el aviso para que no se repita al volver a esta vista
-    }
-  }, [importTrigger, onImportHandled]);
   const [wide, setWide] = useState(() => window.innerWidth >= 1240);
   useEffect(() => {
     const onResize = () => setWide(window.innerWidth >= 1240);

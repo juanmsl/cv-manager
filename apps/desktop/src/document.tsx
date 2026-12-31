@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useCv } from './state';
 import { hashDoc, isDirty, parseCvFile, serialize, suggestedName, type CvFilePayload } from './cvFile';
+import { useLatest } from './hooks';
 import { useT } from './i18n';
 
 type Notice = { kind: 'ok' | 'error'; text: string } | null;
@@ -24,11 +25,9 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
   const { state, ready, replaceState, set } = useCv();
   const [notice, setNotice] = useState<Notice>(null);
   const { t } = useT();
-  const tRef = useRef(t);
-  tRef.current = t;
-  const latest = useRef(state);
-  latest.current = state;
-  const openedCb = useRef<() => void>();
+  const tRef = useLatest(t);
+  const latest = useLatest(state);
+  const openedCb = useRef<(() => void) | null>(null);
   const dirty = isDirty(state);
 
   const save = useCallback(
@@ -59,7 +58,7 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
       if (res.error) setNotice({ kind: 'error', text: tRef.current('doc.saveError') });
       return false;
     },
-    [set],
+    [set, latest, tRef],
   );
 
   /** Pregunta qué hacer si hay cambios sin guardar. true = se puede continuar. */
@@ -73,7 +72,7 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
     if (choice === 'cancel') return false;
     if (choice === 'save') return save();
     return true;
-  }, [save]);
+  }, [save, latest, tRef]);
 
   const load = useCallback(
     (file: CvFilePayload) => {
@@ -86,7 +85,7 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
         setNotice({ kind: 'error', text: tRef.current('doc.openError', { name: file.name }) });
       }
     },
-    [replaceState],
+    [replaceState, latest, tRef],
   );
 
   const open = useCallback(async () => {
@@ -120,7 +119,7 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
     const off = api.onOpenFile(handle);
     api.takePendingFile().then((file) => file && load(file)); // la app se abrió con doble clic
     return off;
-  }, [ready, confirmUnsaved, load]);
+  }, [ready, confirmUnsaved, load, latest]);
 
   // Al cerrar la ventana (o salir con ⌘Q) con cambios sin guardar, preguntar.
   useEffect(() => {
@@ -140,7 +139,7 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, []);
+  }, [latest]);
 
   // Título de la ventana, icono del documento y punto de "editado" en macOS.
   useEffect(() => {
