@@ -5,6 +5,8 @@ merged since the previous release (see ADR-0021).
 
 ## [0.3.0] - 2026-12-31
 
+> **macOS 13 or later is required.** On macOS 11 or 12, don't update from the app: stay on 0.2.0.
+
 ### What's Changed
 * chore: add .claude/CLAUDE.md with project context and working rules by @juanmsl in https://github.com/juanmsl/cv-manager/pull/19
 * docs: consolidate project documentation and decisions in docs/ by @juanmsl in https://github.com/juanmsl/cv-manager/pull/20
