@@ -3,6 +3,7 @@ node_modules/
 
 # Build output (Vite, Astro, electron-builder) and tool caches
 dist/
+dist-electron/
 release/
 .turbo/
 .astro/

@@ -3,13 +3,14 @@
 // - Idioma del CV (cvLang): títulos de las secciones del CV impreso; se guarda
 //   en el documento y por defecto sigue al idioma de la app.
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import type { Lang } from '../../shared/api';
 import { useCv } from '../state';
 import { sampleData, sampleLangOf, suggestFileName } from '../sample';
 import { es } from './es';
 import { en } from './en';
 import { pt } from './pt';
 
-export type Lang = 'es' | 'en' | 'pt';
+export type { Lang };
 export type TKey = keyof typeof es;
 type Vars = Record<string, string | number>;
 

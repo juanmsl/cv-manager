@@ -1,14 +1,8 @@
 // Formato de los archivos .cv: guardar, abrir (también los de versiones anteriores)
 // y saber si hay cambios sin guardar. Sin React, para poder probarlo aparte.
 import { EMPTY_DATA, TEMPLATES, fullName, initialState, sampleLangOf } from './sample';
-import type { Lang } from './i18n';
+import type { CvFilePayload, Lang } from '../shared/api';
 import type { AppState } from './types';
-
-export interface CvFilePayload {
-  path: string;
-  name: string;
-  content: string;
-}
 
 const FORMAT = 'cv-manager';
 

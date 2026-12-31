@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isAppPage, isExternal } from './links.cjs';
+import { isAppPage, isExternal } from './links';
 
 it('only web and mail links leave the app', () => {
   expect(['https://example.com', 'http://example.com', 'mailto:jhon@example.com'].every(isExternal)).toBe(true);

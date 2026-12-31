@@ -91,7 +91,7 @@ The goal is a macOS app that opens from an icon like any native app, built with 
 
 - **Electron** (version policy in [ADR-0027](#adr-0027)) as the native shell: window with `titleBarStyle: hiddenInset`, native menu and system dialogs.
 - **React + TypeScript** for the UI; **Vite** for development and builds (`base: './'` so it loads from disk).
-- Strict process separation: the renderer has no Node access (`contextIsolation: true`, `nodeIntegration: false`); everything goes through `electron/preload.cjs` (`window.cvApi`) and IPC channels in `electron/main.cjs`.
+- Strict process separation: the renderer has no Node access (`contextIsolation: true`, `nodeIntegration: false`); everything goes through `electron/preload.ts` (`window.cvApi`) and IPC channels in `electron/main.ts`.
 - The PDF is produced with `webContents.printToPDF` (see [ADR-0007](#adr-0007)), so what you see is what prints.
 - No state or styling libraries: state lives in React Context (`src/state.tsx`, `src/document.tsx`) and styles are plain CSS.
 
@@ -305,7 +305,7 @@ The app must work in three languages, and sometimes the UI should be in one lang
 
 ### Decision
 
-- Custom i18n, no library: `src/i18n/es.ts` is the base; `en.ts` and `pt.ts` must have exactly the same keys (enforced by the `Dict` type). Native menu and dialog strings live in `electron/i18n.cjs`.
+- Custom i18n, no library: `src/i18n/es.ts` is the base; `en.ts` and `pt.ts` must have exactly the same keys (enforced by the `Dict` type). Native menu and dialog strings live in `electron/i18n.ts`.
 - **UI language: always the system language** on launch (the first of the system's preferred languages that is es/en/pt; if none is, **English**). It can be changed at any time (Template step selector or View → Language) and lasts until the app closes; it is not stored.
 - **CV language** (printed section titles) is independent, chosen in Export and saved in the `.cv`; it follows the UI language by default.
 - User-written content is never translated.
@@ -435,10 +435,10 @@ The project only had `tsc` as a local check, run by hand. With pull requests on 
 
 - **ESLint** with flat config (`eslint.config.mjs`):
   - `src/**/*.{ts,tsx}`: `@eslint/js` recommended, `typescript-eslint` recommended and `eslint-plugin-react-hooks` recommended (browser globals). Unused variables are errors unless prefixed with `_`.
-  - `electron/**/*.cjs`, `scripts/**`: `@eslint/js` recommended with Node globals (CommonJS or ESM as appropriate).
+  - `electron/**/*.ts`: the same TypeScript rules with Node globals. `scripts/**`: `@eslint/js` recommended.
   - `eslint-plugin-react-refresh` is not used: context providers intentionally export hooks and helpers next to components.
 - `pnpm lint` runs `eslint . --max-warnings 0`: warnings fail too.
-- `pnpm typecheck` runs `tsc --noEmit` (strict mode, no unused locals/parameters).
+- `pnpm typecheck` runs `tsc --noEmit` (strict mode, no unused locals/parameters), once for the interface and once for the main process.
 - **GitHub Actions** (`.github/workflows/lint-typecheck-build.yml`, originally `ci.yml`) runs on every pull request (only; not again after merging into `main`), on `ubuntu-latest` with the Node.js version from `.nvmrc` and the pnpm version from `packageManager` (see [ADR-0023](#adr-0023)):
   - `pnpm install --frozen-lockfile` with `ELECTRON_SKIP_BINARY_DOWNLOAD=1` (the Electron binary isn't needed for these checks; `scripts/instalar-electron.mjs` only runs on macOS).
   - Lint and type check for every app (`pnpm turbo run lint typecheck --continue`, so one failure doesn't hide the others), then `pnpm turbo run build`.
@@ -693,7 +693,7 @@ The usual tool, `electron-updater` (Squirrel.Mac), only works with apps signed w
 
 ### Decision
 
-A small updater in the main process (`electron/updater.cjs`):
+A small updater in the main process (`electron/updater.ts`):
 
 1. **Check:** GitHub's `releases/latest` API for `juanmsl/cv-manager`, compared with `app.getVersion()` (semver). Pre-releases are not offered. It runs 4 seconds after launch, every 6 hours while the app is open, and from **CV Manager → Check for Updates…**. Only GitHub is contacted; no CV or personal data is sent.
 2. **Download:** the release's `.dmg`, with progress, verified against the release's `SHA256SUMS.txt`. A release without that file is not installed.

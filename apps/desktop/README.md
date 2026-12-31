@@ -137,7 +137,7 @@ The app UI is available in **Spanish, English and Portuguese** (`src/i18n/`).
   follows the app language by default, so you can use the app in Spanish and produce an English CV.
 - Your own content (titles, descriptions…) is never translated.
 - To add or fix strings: `src/i18n/es.ts` is the base; `en.ts` and `pt.ts` must have the same keys
-  (TypeScript flags any missing one). Native menu and dialog strings are in `electron/i18n.cjs`.
+  (TypeScript flags any missing one). Native menu and dialog strings are in `electron/i18n.ts`.
 
 ## Where your data is stored
 

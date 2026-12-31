@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default defineConfig(
-  { ignores: ['dist/', 'release/', 'node_modules/', 'Claude outputs/'] },
+  { ignores: ['dist/', 'dist-electron/', 'release/', 'node_modules/', 'Claude outputs/'] },
 
   // Interfaz (React + TypeScript)
   {
@@ -25,9 +25,22 @@ export default defineConfig(
     },
   },
 
-  // Proceso principal y preload de Electron (CommonJS)
+  // Proceso principal, preload y contrato con la interfaz
   {
-    files: ['electron/**/*.cjs', 'scripts/**/*.cjs'],
+    files: ['electron/**/*.ts', 'shared/**/*.ts'],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2023,
+      globals: globals.node,
+    },
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+    },
+  },
+
+  // Firma ad-hoc al empaquetar (CommonJS)
+  {
+    files: ['scripts/**/*.cjs'],
     extends: [js.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,
@@ -38,7 +51,7 @@ export default defineConfig(
 
   // Scripts de Node (ESM) y configuración
   {
-    files: ['scripts/**/*.mjs', 'eslint.config.mjs', 'vite.config.mts'],
+    files: ['scripts/**/*.mjs', 'eslint.config.mjs', '*.config.mts'],
     extends: [js.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,
@@ -47,7 +60,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['vite.config.mts'],
+    files: ['*.config.mts'],
     extends: [...tseslint.configs.recommended],
   },
 );

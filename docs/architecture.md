@@ -5,7 +5,7 @@ Two independent apps in one repository. They share the brand and the release lin
 ```mermaid
 flowchart LR
   subgraph Mac
-    main["Main process<br/>electron/main.cjs"]
+    main["Main process<br/>electron/main.ts"]
     preload["Preload<br/>window.cvApi"]
     ui["React interface<br/>src/"]
     ui <--> preload <--> main
@@ -25,14 +25,17 @@ Electron, React 19, Vite 8 and TypeScript ([ADR-0001](decisions.md#adr-0001)). P
 
 | Part | Responsibility |
 | --- | --- |
-| `electron/main.cjs` | Window, menu, dialogs, reading and writing `.cv` files, PDF export |
-| `electron/links.cjs` | Which links may leave the app; nothing else loads in its window |
-| `electron/updater.cjs` | Finding, verifying and installing new versions ([ADR-0025](decisions.md#adr-0025)) |
-| `electron/i18n.cjs` | Strings for native menus and dialogs |
-| `electron/preload.cjs` | The only bridge: exposes `window.cvApi` |
+| `electron/main.ts` | Window, menu, dialogs, reading and writing `.cv` files, PDF export |
+| `electron/links.ts` | Which links may leave the app; nothing else loads in its window |
+| `electron/updater.ts` | Finding, verifying and installing new versions ([ADR-0025](decisions.md#adr-0025)) |
+| `electron/i18n.ts` | Strings for native menus and dialogs |
+| `electron/preload.ts` | The only bridge: exposes `window.cvApi` |
+| `shared/api.ts` | The types of `window.cvApi`, used by both sides |
 | `src/` | The interface. It has no Node.js access |
 
-The interface asks for anything from the system through `window.cvApi`. A new capability needs a handler in `main.cjs`, a method in `preload.cjs` and its type in `src/state.tsx`.
+Vite builds `src/` into `dist/`, and `electron/` into `dist-electron/`, which is what the packaged app runs.
+
+The interface asks for anything from the system through `window.cvApi`. A new capability needs its type in `shared/api.ts`, a handler in `main.ts` and a method in `preload.ts`.
 
 The window never leaves the app's own page: web and mail links open in the browser, and any other is ignored. The interface can only overwrite files the person opened or saved through macOS.
 
@@ -117,6 +120,6 @@ The page contains the three languages and CSS shows one. An inline script picks 
 | When this changes | Also update |
 | --- | --- |
 | A template's look or the sample data | The images in `apps/website/src/assets/` and the texts in `src/i18n/sample.ts` |
-| The installer name | `apps/desktop/package.json`, `release.yml`, `updater.cjs` and `ui.ts` on the website |
+| The installer name | `apps/desktop/package.json`, `release.yml`, `updater.ts` and `ui.ts` on the website |
 | Design tokens | `apps/desktop/src/styles/app.css`, `apps/website/src/styles/global.css` and [`design.md`](design.md) |
 | `CvData` | The form, the LinkedIn import, opening older `.cv` files and every template |
