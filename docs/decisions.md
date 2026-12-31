@@ -498,7 +498,7 @@ The website's job is to present CV Manager, explain what it does and offer the m
 
 ### Decision
 
-- `apps/website` uses **Astro** (5.x), static output (`output: 'static'`).
+- `apps/website` uses **Astro**, static output (`output: 'static'`).
   - Marketing pages are mostly content: Astro ships plain HTML with little or no JavaScript, which is fast and good for SEO.
   - React components can still be added where interactivity is needed (`@astrojs/react`), so the desktop app's React knowledge carries over.
   - Next.js was discarded as more than a landing page needs.
