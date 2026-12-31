@@ -42,16 +42,17 @@ Run from the root.
 | `pnpm dev:desktop` / `pnpm dev:website` | Runs one app in development mode (`pnpm dev` runs both) |
 | `pnpm lint` | ESLint in every app; warnings fail |
 | `pnpm typecheck` | `tsc` and `astro check` |
+| `pnpm test` | Tests of the desktop app |
 | `pnpm build` | Builds every app into `apps/*/dist` |
 | `pnpm dist:desktop` | Builds the `.dmg` into `apps/desktop/release/` (macOS) |
 | `pnpm --filter @cv-manager/desktop reparar:electron` | Reinstalls a broken Electron binary |
 
-There are no automated tests yet.
+Tests use Vitest and sit next to the code they check (`*.test.ts`). They cover dates, `.cv` files, the LinkedIn parser and the rules of the main process.
 
 ## Working on a change
 
 1. Branch off `main`: `feat/…`, `fix/…` or `chore/…`. One branch and one pull request per piece of work.
-2. Run `pnpm lint`, `pnpm typecheck` and a build of what changed.
+2. Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and a build of what changed.
 3. Update the documentation the change affects.
 4. Commit with [Conventional Commits](https://www.conventionalcommits.org), with a scope when it helps: `feat(desktop): …`. Explain the why in the body.
 5. Open the pull request. Nothing is pushed straight to `main`.
@@ -60,7 +61,7 @@ Code, comments, commits and documentation are in English. Text for users is writ
 
 ## Checks on pull requests
 
-`lint-typecheck-build.yml` runs on every pull request: it installs dependencies without the Electron binary, then runs lint, type check and build for every app. All must pass before merging ([ADR-0016](decisions.md#adr-0016)).
+`lint-typecheck-build.yml` runs on every pull request: it installs dependencies without the Electron binary, then runs lint, type check, tests and build. All must pass before merging ([ADR-0016](decisions.md#adr-0016)).
 
 ## Releasing the desktop app
 

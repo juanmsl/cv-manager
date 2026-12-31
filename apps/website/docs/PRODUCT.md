@@ -31,7 +31,8 @@ The product it promotes: a native, offline macOS app where you enter your data o
 - Content in Spanish, English and Portuguese, with a language selector.
 - Free download; the source code is public on GitHub. Donations to support the project are planned: the site reserves a place to invite support, but the donation method is undecided (hosted option such as Stripe Payment Links, GitHub Sponsors or Ko-fi first).
 - Published on GitHub Pages at https://cv-manager.juanmsl.com ([ADR-0022](../../../docs/decisions.md#adr-0022)).
-- Open decisions: license, donation provider.
+- Open source under the [MIT license](../../../LICENSE).
+- Open decision: donation provider.
 
 ## Brand Commitments
 

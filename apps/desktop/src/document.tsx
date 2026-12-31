@@ -2,67 +2,8 @@
 // desde el Finder) y saber si hay cambios sin guardar.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useCv } from './state';
-import { TEMPLATES, fullName, initialState, sampleLangOf } from './sample';
-import type { AppState } from './types';
+import { hashDoc, isDirty, parseCvFile, serialize, suggestedName, type CvFilePayload } from './cvFile';
 import { useT } from './i18n';
-
-export interface CvFilePayload {
-  path: string;
-  name: string;
-  content: string;
-}
-
-const FORMAT = 'cv-manager';
-
-/** Lo que se guarda en el archivo: el documento, no el estado de la ventana. */
-const docPayload = (s: AppState) => ({
-  template: s.template,
-  colors: s.colors,
-  data: s.data,
-  fileName: s.fileName,
-  cvLang: s.cvLang ?? null,
-});
-
-/** Huella del documento para saber si cambió desde el último guardado. */
-export function hashDoc(s: AppState) {
-  const str = JSON.stringify(docPayload(s));
-  let h = 5381;
-  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
-  return `${h >>> 0}:${str.length}`;
-}
-
-export function serialize(s: AppState) {
-  return JSON.stringify({ format: FORMAT, version: 1, savedAt: new Date().toISOString(), document: docPayload(s) }, null, 2);
-}
-
-function deserialize(content: string): ReturnType<typeof docPayload> {
-  const json = JSON.parse(content);
-  if (json?.format !== FORMAT || !json.document?.data) throw new Error('formato');
-  return json.document;
-}
-
-function hasContent(s: AppState) {
-  const d = s.data;
-  return Boolean(
-    d.firstName || d.lastName || d.title || d.profile || d.photo || d.experience.length || d.education.length || d.skills.length,
-  );
-}
-
-/** Hay trabajo que se perdería al cerrar: cambios sin guardar en el .cv, o
- *  (sin archivo) datos distintos de los de ejemplo. */
-export function isDirty(s: AppState) {
-  if (s.doc) return hashDoc(s) !== s.doc.savedHash;
-  return hasContent(s) && sampleLangOf(s.data) === null;
-}
-
-const suggestedName = (s: AppState) => {
-  const base = fullName(s.data)
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-zA-Z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-  return `${base || 'Mi-CV'}.cv`;
-};
 
 type Notice = { kind: 'ok' | 'error'; text: string } | null;
 
@@ -137,20 +78,7 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
   const load = useCallback(
     (file: CvFilePayload) => {
       try {
-        const payload = deserialize(file.content);
-        const base = initialState(tRef.current.lang);
-        const next: AppState = {
-          ...base,
-          ...payload,
-          // Archivos de versiones con menos plantillas: completar colores y validar la plantilla.
-          colors: { ...base.colors, ...payload.colors },
-          template: TEMPLATES.some((x) => x.id === payload.template) ? payload.template : base.template,
-          uiLang: latest.current.uiLang,
-          isSample: false,
-          version: 1,
-          doc: null,
-        };
-        next.doc = { path: file.path, name: file.name, savedHash: hashDoc(next) };
+        const next = parseCvFile(file, latest.current.uiLang, tRef.current.lang);
         replaceState(next);
         setNotice({ kind: 'ok', text: tRef.current('doc.opened', { name: file.name }) });
         openedCb.current?.();

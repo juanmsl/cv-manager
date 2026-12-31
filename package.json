@@ -1,6 +1,7 @@
 {
   "name": "cv-manager",
   "private": true,
+  "license": "MIT",
   "description": "CV Manager monorepo: macOS desktop app and promotional website.",
   "packageManager": "pnpm@11.10.0",
   "engines": {
@@ -13,6 +14,7 @@
     "dev:website": "turbo run dev --filter=@cv-manager/website",
     "build": "turbo run build",
     "lint": "turbo run lint",
+    "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "dist:desktop": "turbo run dist --filter=@cv-manager/desktop"
   },

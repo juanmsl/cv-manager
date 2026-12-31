@@ -51,6 +51,7 @@ The window never leaves the app's own page: web and mail links open in the brows
 | --- | --- |
 | `src/App.tsx` | Toolbar, the three steps, menu actions |
 | `src/state.tsx` | `CvProvider` / `useCv`: the CV and the operations on it |
+| `src/cvFile.ts` | The `.cv` format: writing, reading older versions, detecting changes |
 | `src/document.tsx` | `DocumentProvider` / `useDocument`: `.cv` files and unsaved changes |
 | `src/i18n/` | `I18nProvider` / `useT`; `es.ts` is the base dictionary |
 | `src/types.ts` | `CvData` and `AppState` |

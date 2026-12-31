@@ -51,6 +51,5 @@ Success means going from opening the app to a PDF ready to send in minutes, and 
 
 ## Open questions
 
-- **License:** the website presents the app as open source, but the repository has no `LICENSE` file yet.
 - **Donations:** planned; the provider is undecided ([ADR-0018](decisions.md#adr-0018)).
 - **Dark appearance:** needs its own design pass ([design](design.md#open-items)).
