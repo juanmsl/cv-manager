@@ -2,9 +2,11 @@
 // archivos .cv y exportación a PDF.
 const { app, BrowserWindow, ipcMain, dialog, Menu, shell, session } = require('electron');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const fs = require('node:fs/promises');
 const { LANGS, pickLang, makeT } = require('./i18n.cjs');
 const updater = require('./updater.cjs');
+const { isExternal, isAppPage } = require('./links.cjs');
 
 // La app no guarda nada por su cuenta: cada vez que se abre empieza con los
 // datos de ejemplo y en el idioma del sistema. Estos archivos son de versiones
@@ -24,8 +26,13 @@ let rendererReady = false;
 // app con doble clic sobre el archivo).
 let pendingFile = process.argv.find((a) => a.toLowerCase().endsWith('.cv')) || null;
 
+// Files the person opened or saved with a system dialog or from Finder. The
+// interface can only overwrite these without asking again.
+const knownFiles = new Set();
+
 async function readCvFile(filePath) {
   const content = await fs.readFile(filePath, 'utf8');
+  knownFiles.add(filePath);
   app.addRecentDocument(filePath);
   return { path: filePath, name: path.basename(filePath), content };
 }
@@ -85,16 +92,22 @@ function createWindow() {
   });
 
   // Los enlaces externos se abren en el navegador, nunca dentro de la app.
+  const appUrl = process.env.VITE_DEV_SERVER_URL || pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href;
+  const openOutside = (url) => {
+    if (isExternal(url)) shell.openExternal(url);
+  };
   win.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    openOutside(url);
     return { action: 'deny' };
   });
+  // A page loaded in this window would get window.cvApi and discard the open CV.
+  win.webContents.on('will-navigate', (event) => {
+    if (isAppPage(event.url, appUrl)) return;
+    event.preventDefault();
+    openOutside(event.url);
+  });
 
-  if (process.env.VITE_DEV_SERVER_URL) {
-    win.loadURL(process.env.VITE_DEV_SERVER_URL);
-  } else {
-    win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
-  }
+  win.loadURL(appUrl);
 }
 
 function send(channel, payload) {
@@ -236,7 +249,7 @@ ipcMain.handle('file:open-dialog', async () => {
 });
 
 ipcMain.handle('file:save', async (_e, { path: target, content, suggestedName }) => {
-  let filePath = target;
+  let filePath = knownFiles.has(target) ? target : null;
   if (!filePath) {
     const res = await dialog.showSaveDialog(win, {
       title: t('saveTitle'),
@@ -250,6 +263,7 @@ ipcMain.handle('file:save', async (_e, { path: target, content, suggestedName })
     const tmp = `${filePath}.tmp`;
     await fs.writeFile(tmp, content);
     await fs.rename(tmp, filePath);
+    knownFiles.add(filePath);
     app.addRecentDocument(filePath);
     return { ok: true, path: filePath, name: path.basename(filePath) };
   } catch (err) {

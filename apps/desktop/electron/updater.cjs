@@ -148,10 +148,11 @@ async function download() {
     const digest = hash.digest('hex');
 
     // Integridad: el hash debe estar en el SHA256SUMS.txt del mismo release
-    if (release.sums) {
-      const sums = await (await net.fetch(release.sums, { headers: { 'User-Agent': headers()['User-Agent'] } })).text();
-      if (!sums.toLowerCase().includes(digest)) throw new Error('checksum');
-    }
+    // (sin ese archivo no se instala nada).
+    if (!release.sums) throw new Error('checksum');
+    const sumsRes = await net.fetch(release.sums, { headers: { 'User-Agent': headers()['User-Agent'] } });
+    if (!sumsRes.ok) throw new Error(`checksum ${sumsRes.status}`);
+    if (!(await sumsRes.text()).toLowerCase().includes(digest)) throw new Error('checksum');
 
     // Copiar la app desde el .dmg
     await run('hdiutil', ['attach', '-nobrowse', '-noautoopen', '-readonly', '-mountpoint', mount, dmgPath]);
