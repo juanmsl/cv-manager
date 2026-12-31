@@ -63,6 +63,7 @@ What is gained, what is lost, and what it requires going forward.
 | [0024](#adr-0024) | Date pickers and formatted text in the CV data | Accepted | 2026-11-06 |
 | [0025](#adr-0025) | In-app updates without Squirrel | Accepted | 2026-11-06 |
 | [0026](#adr-0026) | One documentation folder, one decisions file | Accepted | 2026-12-31 |
+| [0027](#adr-0027) | Keep Electron on a supported version | Accepted | 2026-12-31 |
 
 <a id="adr-0000"></a>
 
@@ -88,7 +89,7 @@ The goal is a macOS app that opens from an icon like any native app, built with 
 
 ### Decision
 
-- **Electron** (31.x) as the native shell: window with `titleBarStyle: hiddenInset`, native menu and system dialogs.
+- **Electron** (version policy in [ADR-0027](#adr-0027)) as the native shell: window with `titleBarStyle: hiddenInset`, native menu and system dialogs.
 - **React 18 + TypeScript** for the UI; **Vite 5** for development and builds (`base: './'` so it loads from disk).
 - Strict process separation: the renderer has no Node access (`contextIsolation: true`, `nodeIntegration: false`); everything goes through `electron/preload.cjs` (`window.cvApi`) and IPC channels in `electron/main.cjs`.
 - The PDF is produced with `webContents.printToPDF` (see [ADR-0007](#adr-0007)), so what you see is what prints.
@@ -696,7 +697,7 @@ A small updater in the main process (`electron/updater.cjs`):
 
 1. **Check:** GitHub's `releases/latest` API for `juanmsl/cv-manager`, compared with `app.getVersion()` (semver). Pre-releases are not offered. It runs 4 seconds after launch, every 6 hours while the app is open, and from **CV Manager → Check for Updates…**. Only GitHub is contacted; no CV or personal data is sent.
 2. **Download:** the release's `.dmg`, with progress, verified against the release's `SHA256SUMS.txt`. A release without that file is not installed.
-3. **Prepare:** the `.dmg` is mounted read-only (`hdiutil`), `CV Manager.app` is copied to a temporary folder (`ditto`), and its `CFBundleShortVersionString` and signature (`codesign --verify --deep`) are checked.
+3. **Prepare:** the `.dmg` is mounted read-only (`hdiutil`), `CV Manager.app` is copied to a temporary folder (`ditto`), and its version, minimum macOS version and signature (`codesign --verify --deep`) are checked.
 4. **Install:** when the app quits, a detached shell script waits for the process to end, moves the installed app aside, copies the new one into its place, restores the old one if the copy fails, and reopens it when the person chose **Restart and update**. The new app is not quarantined because the download is made by the app itself, not by a browser.
    - Unsaved changes still go through the usual "Save changes?" dialog before quitting.
    - If the app cannot be replaced (running from the `.dmg`, from a read-only location, or in development), the downloaded installer is opened instead so the person can drag the app to Applications.
@@ -737,3 +738,27 @@ Decisions were spread over 26 files plus an index, some of them partly outdated 
 - One file to read or search for every decision, and it describes the project as it is today.
 - Two branches that add a decision at the same time conflict in this file and must agree on the number.
 - The original ADR files can be read in git history, up to commit `5cddc94`.
+
+<a id="adr-0027"></a>
+
+## ADR-0027: Keep Electron on a supported version
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+### Context
+
+The app shipped with Electron 31, which no longer receives security fixes. Electron only maintains its latest major versions, and each one can drop old macOS versions.
+
+### Decision
+
+- The app uses Electron 45 and electron-builder 26. Electron stays pinned to an exact version ([ADR-0017](#adr-0017)) and moves to a maintained major version before a release.
+- **macOS 13 Ventura** is the minimum, the one Electron 45 requires. It is stated on the website and in the release notes.
+- The updater refuses a version that the Mac can't open.
+- An upgrade is checked by exporting every template before and after, and comparing the PDFs.
+- Only the English, Spanish and Portuguese Chromium languages are packaged (`electronLanguages`).
+
+### Consequences
+
+- macOS 11 and 12 are no longer supported. Version 0.2.0 doesn't check the minimum macOS version before updating, so on those systems the new version has to be avoided by hand.
+- Upgrades are smaller if done often.

@@ -6,7 +6,7 @@ Built with Electron + React + Vite, following the design approved in Figma
 
 ## Requirements
 
-- macOS
+- macOS 13 Ventura or later on Apple Silicon
 - Node.js 24 or later (check with `node -v`; install from https://nodejs.org)
 - pnpm 11.10 or later (`corepack enable` activates the version pinned in `package.json`)
 

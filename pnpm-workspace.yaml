@@ -11,5 +11,6 @@ engineStrict: true
 # pnpm 11 fails the install if a dependency with scripts is not listed.
 allowBuilds:
   electron: true
+  electron-winstaller: false # Windows installers only
   esbuild: true
   sharp: true
