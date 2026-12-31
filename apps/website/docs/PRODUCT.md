@@ -22,7 +22,7 @@ The product it promotes: a native, offline macOS app where you enter your data o
 
 - Download: the `.dmg` of the latest GitHub release, through a direct link (`DOWNLOAD_URL` in `src/i18n/ui.ts`).
 - Requirements: macOS on Apple Silicon (arm64). There is no Intel build yet.
-- The app is signed ad-hoc, not notarized by Apple: on first launch macOS asks the user to allow it in System Settings → Privacy & Security → "Open Anyway". The site states this openly with a short first-launch guide.
+- The app is signed with Developer ID and notarized by Apple: it opens without changing any settings. The site shows three short steps to install it.
 - App flow being promoted: 1) pick a template, 2) fill in details (with live preview, LinkedIn PDF import), 3) export a single-page PDF. Ten templates; UI in Spanish, English and Portuguese; `.cv` files to save and reopen.
 
 ## Capabilities and Constraints
@@ -49,7 +49,7 @@ The product it promotes: a native, offline macOS app where you enter your data o
 ## Product Principles
 
 1. Show the real product: real screens and real templates over abstract claims.
-2. Be honest about the download: requirements and the first-launch step are part of the page, not fine print.
+2. Be honest about the download: requirements and the install steps are part of the page, not fine print.
 3. Free first; support is an invitation, never a gate.
 4. Private and local is a feature worth stating plainly.
 5. The site is as calm and precise as the app.
