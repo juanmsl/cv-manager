@@ -1,12 +1,13 @@
 name: Deploy website
 
 # Publishes apps/website to GitHub Pages at https://cv-manager.juanmsl.com (ADR-0022)
-# on every push to main that changes the website, or by hand from the Actions tab.
+# on every push to main that changes the website or its design tokens, or by hand from the Actions tab.
 on:
   push:
     branches: [main]
     paths:
       - apps/website/**
+      - packages/tokens/**
       - pnpm-lock.yaml
       - .github/workflows/deploy-website.yml
   workflow_dispatch:

@@ -108,7 +108,7 @@ components:
 
 # Design System: CV Manager
 
-This is the design system of the desktop app, which the [website](#website) inherits. Product context is in [`context.md`](context.md); the decisions behind it are [ADR-0004](decisions.md#adr-0004) and [ADR-0014](decisions.md#adr-0014). The tokens live in `apps/desktop/src/styles/app.css` and `apps/website/src/styles/global.css`.
+This is the design system of the desktop app, which the [website](#website) inherits. Product context is in [`context.md`](context.md); the decisions behind it are [ADR-0004](decisions.md#adr-0004) and [ADR-0014](decisions.md#adr-0014). The tokens live in `packages/tokens/tokens.css`; those that only one app uses are in `apps/desktop/src/styles/tokens.css` and `apps/website/src/styles/global.css`.
 
 ## Overview
 
@@ -251,7 +251,6 @@ Templates are print layouts of the user's content, not part of the app's system;
 
 The site uses the same colors, typefaces, 0.5px rules and shadows, with no palette or type system of its own. What it adds:
 
-- **Shorter token names:** `--plum`, `--window`, `--ink-2` and so on, for the app's `--accent`, `--bg-window` and `--text-secondary`. The values are the same.
 - **Page frame:** 1280px maximum width, side margins that grow with the window (20–80px) and a fixed navigation bar (76px, 60px below 900px).
 - **Hero:** data cards on the left become the CV page on the right, the app's own mechanism.
 - **Motion:** sections marked `[data-reveal]` fade in and rise 16px once, when they enter the screen. With `prefers-reduced-motion` or without JavaScript they are simply visible.

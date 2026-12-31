@@ -1,0 +1,26 @@
+/* Tokens compartidos por la app y el sitio web. Descritos en docs/design.md. */
+:root {
+  --bg-window: #f6f5f2;
+  --bg-sidebar: #efede8;
+  --bg-desk: #e8e5df;
+  --bg-surface: #ffffff;
+  --text-primary: #1f1f1c;
+  --text-secondary: #5c5852;
+  --text-tertiary: #67635c; /* más oscuro que en Figma para cumplir contraste AA en todos los fondos */
+  --line-separator: #e4e1da;
+  --line-field: #d8d4cc;
+  --line-ruled: #d9cfe3;
+  --accent: #5b3f73;
+  --accent-hover: #4d3463;
+  --accent-tint: #ece6f1;
+  --danger: #a33a32;
+
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Josefin Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --shadow-soft: 0 12px 32px rgb(61 41 77 / 0.1);
+  --shadow-control: 0 1px 1px rgb(0 0 0 / 0.04);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+}

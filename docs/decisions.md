@@ -64,6 +64,7 @@ What is gained, what is lost, and what it requires going forward.
 | [0025](#adr-0025) | In-app updates without Squirrel | Accepted | 2026-11-06 |
 | [0026](#adr-0026) | One documentation folder, one decisions file | Accepted | 2026-12-31 |
 | [0027](#adr-0027) | Keep Electron on a supported version | Accepted | 2026-12-31 |
+| [0028](#adr-0028) | Design tokens in a shared package | Accepted | 2026-12-31 |
 
 <a id="adr-0000"></a>
 
@@ -458,7 +459,7 @@ The project only had `tsc` as a local check, run by hand. With pull requests on 
 
 - **Status:** Accepted
 - **Date:** 2026-11-02
-- **Updated:** 2026-12-31: pnpm settings ([ADR-0023](#adr-0023)) and the shared `docs/` folder ([ADR-0026](#adr-0026)).
+- **Updated:** 2026-12-31: pnpm settings ([ADR-0023](#adr-0023)), the shared `docs/` folder ([ADR-0026](#adr-0026)) and `packages/` ([ADR-0028](#adr-0028)).
 
 ### Context
 
@@ -466,10 +467,11 @@ Besides the desktop app, the project needs a public website to promote the app a
 
 ### Decision
 
-- The repository is a **pnpm workspace** (`pnpm-workspace.yaml`: `apps/*`) orchestrated with **Turborepo** (`turbo.json`).
+- The repository is a **pnpm workspace** (`pnpm-workspace.yaml`: `apps/*` and `packages/*`) orchestrated with **Turborepo** (`turbo.json`).
 - Apps:
   - `apps/desktop` — package `@cv-manager/desktop`: everything that used to be at the root (src, electron, scripts, build icons, `cv-templates/` mockups, `index.html`, Vite, TypeScript and ESLint config). Its `docs/PRODUCT.md` and `.impeccable/` live with it, because they describe that app.
   - `apps/website` — package `@cv-manager/website` ([ADR-0018](#adr-0018)).
+- Code used by both apps lives in `packages/`: `packages/tokens` ([ADR-0028](#adr-0028)).
 - The root keeps only workspace files: `package.json` (`packageManager`, `engines`, Turborepo scripts), `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`, `.nvmrc`, `.gitignore`, `.github/`, the README, the changelog and `docs/` (project-wide documentation).
 - Turborepo tasks: `build` (cached, outputs `dist/**`), `lint`, `typecheck`, and `dev` / `dist` (not cached). Root scripts: `dev`, `dev:desktop`, `dev:website`, `build`, `lint`, `typecheck`, `dist:desktop`.
 - `nodeLinker: hoisted` stays for the whole workspace (electron-builder needs a flat `node_modules`). Consequences for the desktop app:
@@ -764,3 +766,27 @@ The app shipped with Electron 31, which no longer receives security fixes. Elect
 
 - macOS 11 and 12 are no longer supported. Version 0.2.0 doesn't check the minimum macOS version before updating, so on those systems the new version has to be avoided by hand.
 - Upgrades are smaller if done often.
+
+<a id="adr-0028"></a>
+
+## ADR-0028: Design tokens in a shared package
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+### Context
+
+The website uses the app's colors, typefaces and shadows, but kept its own copy under different names (`--plum` for `--accent`). A change had to be made twice, and nothing warned when the copies differed.
+
+### Decision
+
+- `packages/tokens` (`@cv-manager/tokens`) holds the tokens both apps use, in a single `tokens.css`. Both import it as a workspace dependency.
+- The names are the app's, which describe the use and not the color: `--accent`, `--bg-window`, `--text-secondary`.
+- Tokens that only one app uses stay in that app: `src/styles/tokens.css` on the desktop, `src/styles/global.css` on the website.
+- It is plain CSS with no build step.
+- A change to the package also deploys the website.
+
+### Consequences
+
+- A color changes in one place for both apps.
+- CV templates are still independent: their colors belong to the CV ([ADR-0014](#adr-0014)).

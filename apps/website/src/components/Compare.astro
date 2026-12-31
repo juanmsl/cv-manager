@@ -45,8 +45,8 @@ const rows = [1, 2, 3, 4, 5].map((n) => [t(`cmp.${n}a` as Key), t(`cmp.${n}b` as
   /* Franja con degradado suave: piedra → arena → lila */
   .cmp {
     padding: clamp(64px, 8vw, 120px) 0;
-    background: linear-gradient(135deg, var(--window) 0%, var(--sidebar) 55%, var(--tint) 100%);
-    border-block: 0.5px solid var(--sep);
+    background: linear-gradient(135deg, var(--bg-window) 0%, var(--bg-sidebar) 55%, var(--accent-tint) 100%);
+    border-block: 0.5px solid var(--line-separator);
   }
   .grid {
     display: grid;
@@ -68,30 +68,30 @@ const rows = [1, 2, 3, 4, 5].map((n) => [t(`cmp.${n}a` as Key), t(`cmp.${n}b` as
     text-align: left;
     font-size: 13px;
     font-weight: 600;
-    color: var(--ink-3);
-    border-bottom: 1px solid var(--ink);
+    color: var(--text-tertiary);
+    border-bottom: 1px solid var(--text-primary);
   }
   th:last-child {
-    color: var(--plum);
+    color: var(--accent);
     padding-left: 26px;
   }
   td {
     padding: 18px 20px 18px 0;
     vertical-align: top;
-    border-bottom: 0.5px solid var(--field);
-    color: var(--ink-2);
+    border-bottom: 0.5px solid var(--line-field);
+    color: var(--text-secondary);
   }
   td:last-child {
     position: relative;
     padding-left: 26px;
-    color: var(--ink);
+    color: var(--text-primary);
     font-weight: 500;
   }
   td :global(.check) {
     position: absolute;
     left: 0;
     top: 21px;
-    color: var(--plum);
+    color: var(--accent);
   }
   @media (max-width: 959px) {
     .grid {
@@ -108,14 +108,14 @@ const rows = [1, 2, 3, 4, 5].map((n) => [t(`cmp.${n}a` as Key), t(`cmp.${n}b` as
     }
     tr {
       padding: 16px 0;
-      border-bottom: 0.5px solid var(--field);
+      border-bottom: 0.5px solid var(--line-field);
     }
     td {
       border: 0;
       padding: 0;
     }
     td:first-child {
-      color: var(--ink-3);
+      color: var(--text-tertiary);
       font-size: 14px;
       margin-bottom: 6px;
     }

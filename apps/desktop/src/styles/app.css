@@ -1,4 +1,5 @@
 /* Estilos de la app, en orden de cascada. Las plantillas de CV tienen los suyos en src/templates. */
+@import '@cv-manager/tokens/tokens.css';
 @import './tokens.css';
 @import './base.css';
 @import './window.css';

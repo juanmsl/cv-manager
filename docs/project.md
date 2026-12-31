@@ -17,6 +17,8 @@ apps/
   website/          Astro site (@cv-manager/website)
     src/            page, sections, strings and images
     docs/           product brief
+packages/
+  tokens/           design tokens shared by both apps (@cv-manager/tokens)
 docs/               project documentation (see README.md)
 .github/workflows/  checks, releases and website deployment
 ```

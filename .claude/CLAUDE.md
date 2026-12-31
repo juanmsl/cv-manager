@@ -1,9 +1,10 @@
 # CV Manager
 
-Turborepo + pnpm monorepo with two apps:
+Turborepo + pnpm monorepo with two apps and a shared package:
 
 - `apps/desktop` (`@cv-manager/desktop`): the macOS app, Electron + React + Vite + TypeScript. It builds a CV from data cards and interchangeable templates and exports it as a single-page PDF.
 - `apps/website` (`@cv-manager/website`): the Astro landing page, published with GitHub Pages at https://cv-manager.juanmsl.com.
+- `packages/tokens` (`@cv-manager/tokens`): the design tokens (CSS variables) both apps import (ADR-0028).
 
 Documentation is indexed in `docs/README.md`: `context.md` (product), `project.md` (workflow, releases), `architecture.md`, `design.md` and `decisions.md` (every ADR, one section each: search for `ADR-NNNN`). Each app also has a README. Read the related ADR before changing something it covers.
 
@@ -64,5 +65,5 @@ Run `pnpm lint` and `pnpm typecheck` before saying a change is done (see Working
 
 - `prepare-release.yml` (manual, patch/minor/major): bumps `apps/desktop/package.json`, writes `CHANGELOG.md` and opens the `release: vX.Y.Z` PR from `release/vX.Y.Z`.
 - `release.yml`: when that PR is merged, it builds the `.dmg` on `macos-15` (Apple Silicon), tags the merge commit and publishes the GitHub release. A manual run only builds, unless **publish** is checked on `main` (ADR-0021).
-- `deploy-website.yml`: deploys the website on pushes to `main` that touch `apps/website`.
+- `deploy-website.yml`: deploys the website on pushes to `main` that touch `apps/website` or `packages/tokens`.
 - Every workflow sets up Node from `.nvmrc` through `pnpm/setup@v3` with `node-version-file`. Don't rely on the runner's own Node.js.
