@@ -27,7 +27,7 @@ from the root with `pnpm --filter @cv-manager/desktop <script>`.
 clean reinstall: `pnpm reparar:electron`.
 
 Other scripts: `pnpm lint` (ESLint), `pnpm typecheck` (TypeScript) and `pnpm build` (Vite production build).
-CI runs lint, type check and build for every app (see the root README and ADR-0016).
+CI runs lint, type check and build for every app (see [`docs/project.md`](../../docs/project.md#checks-on-pull-requests)).
 
 ## Building the app (Dock / Applications)
 
@@ -53,8 +53,8 @@ xattr -dr com.apple.quarantine "/Applications/CV Manager.app"
 ### Published releases
 
 Releases on GitHub are prepared and built by GitHub Actions: *Prepare release* bumps the version and
-opens a release pull request; merging it builds the `.dmg` and publishes the release (see the root
-README and ADR-0021). They use the same ad-hoc signature, so the first launch needs
+opens a release pull request; merging it builds the `.dmg` and publishes the release (see
+[`docs/project.md`](../../docs/project.md#releasing-the-desktop-app)). They use the same ad-hoc signature, so the first launch needs
 the same **Open Anyway** step.
 
 ### Updates
@@ -62,7 +62,7 @@ the same **Open Anyway** step.
 The app checks GitHub for a new release when it opens (and every 6 hours while open). A notice
 offers to **download and install** it; it is replaced when you quit, or right away with **Restart
 and update**. Use **CV Manager → Check for Updates…** to check on demand, and **Update
-Automatically** to download and install new versions without asking. See ADR-0025.
+Automatically** to download and install new versions without asking. See [ADR-0025](../../docs/decisions.md#adr-0025).
 
 ### Distributing it to other people
 
@@ -70,7 +70,7 @@ Opening without warnings on any Mac requires an Apple Developer Program account,
 **Developer ID Application** certificate and notarizing the app with Apple. Once you have them,
 remove `"identity": null` and `afterPack` from `package.json` and set the electron-builder
 environment variables (`CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_ID`,
-`APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`). See ADR-0003.
+`APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`). See [ADR-0003](../../docs/decisions.md#adr-0003).
 
 ## How it works
 
@@ -82,7 +82,7 @@ There are ten templates (`src/templates/`), based on the mockups in `cv-template
 
 Dates are chosen with a picker (year, year and month, or a full date) and each template formats them
 its own way. Descriptions are written with formatting, Notion-style: `**bold**`, `*italic*`, `- ` for a
-list, or select text to use the toolbar. See ADR-0024.
+list, or select text to use the toolbar. See [ADR-0024](../../docs/decisions.md#adr-0024).
 
 In **Photo and name**, the **No photo** checkbox hides the photo in every template, even if one is
 loaded (the photo is kept, so it comes back when the box is unchecked).
@@ -147,7 +147,8 @@ or quit (⌘Q) with unsaved changes, the app asks whether to save them.
 
 The language isn't remembered either: it always starts in the system language. On launch the app
 deletes what earlier versions stored (`cv.json`, `prefs.json`) and any data in the embedded browser
-(localStorage, sessionStorage, IndexedDB). Nothing leaves your Mac.
+(localStorage, sessionStorage, IndexedDB). The only setting it keeps is **Update Automatically**.
+Your CV never leaves your Mac; the app only contacts GitHub, to look for updates.
 
 ## Project structure
 
@@ -157,11 +158,10 @@ deletes what earlier versions stored (`cv.json`, `prefs.json`) and any data in t
 - `src/styles/app.css` — app tokens and styles (Boutique Minimalist, plum accent).
 - `cv-templates/` — reference mockups for the templates.
 - `build/` — app and document icons used for packaging.
-- `docs/DESIGN.md` — design system.
 - `docs/PRODUCT.md` — product context.
 - `.impeccable/` — design-tool configuration for this app.
 
-Project-wide decisions live in the repository's `docs/adr/` (Architecture Decision Records).
+The design system, the architecture and the decisions (ADRs) are in the repository's [`docs/`](../../docs/README.md).
 
 ## Roadmap
 

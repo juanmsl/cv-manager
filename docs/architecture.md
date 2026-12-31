@@ -1,0 +1,118 @@
+# Architecture
+
+Two independent apps in one repository. They share the brand and the release link, not code.
+
+```mermaid
+flowchart LR
+  subgraph Mac
+    main["Main process<br/>electron/main.cjs"]
+    preload["Preload<br/>window.cvApi"]
+    ui["React interface<br/>src/"]
+    ui <--> preload <--> main
+    main <--> files[(".cv and PDF files")]
+  end
+  gh["GitHub releases"]
+  site["Website<br/>GitHub Pages"]
+  main -- "looks for updates" --> gh
+  site -- "download link" --> gh
+```
+
+## Desktop app
+
+Electron, React 18, Vite 5 and TypeScript ([ADR-0001](decisions.md#adr-0001)). Paths are relative to `apps/desktop`.
+
+### Processes
+
+| Part | Responsibility |
+| --- | --- |
+| `electron/main.cjs` | Window, menu, dialogs, reading and writing `.cv` files, PDF export |
+| `electron/updater.cjs` | Finding, verifying and installing new versions ([ADR-0025](decisions.md#adr-0025)) |
+| `electron/i18n.cjs` | Strings for native menus and dialogs |
+| `electron/preload.cjs` | The only bridge: exposes `window.cvApi` |
+| `src/` | The interface. It has no Node.js access |
+
+The interface asks for anything from the system through `window.cvApi`. A new capability needs a handler in `main.cjs`, a method in `preload.cjs` and its type in `src/state.tsx`.
+
+| IPC channels | Used for |
+| --- | --- |
+| `file:*` | Open and save `.cv` files, files opened from Finder, the unsaved-changes dialog |
+| `pdf:*` | Export the PDF and show it in Finder |
+| `update:*` | Update state and actions |
+| `win:*`, `app:set-lang`, `menu` | Window title and closing, menu language, menu actions |
+
+`window.cvApi` doesn't exist in a plain browser. The interface falls back to downloads and `window.print()`, which is handy during development.
+
+### Interface
+
+| Path | Contents |
+| --- | --- |
+| `src/App.tsx` | Toolbar, the three steps, menu actions |
+| `src/state.tsx` | `CvProvider` / `useCv`: the CV and the operations on it |
+| `src/document.tsx` | `DocumentProvider` / `useDocument`: `.cv` files and unsaved changes |
+| `src/i18n/` | `I18nProvider` / `useT`; `es.ts` is the base dictionary |
+| `src/types.ts` | `CvData` and `AppState` |
+| `src/sample.ts` | Template list, default colors, sample data, factories for new items |
+| `src/dates.ts` | Partial dates and their formats |
+| `src/views/` | Template, Details and Export |
+| `src/components/` | Cards, fields, date picker, rich text editor, dialogs |
+| `src/templates/` | The ten templates and the page that hosts them |
+| `src/linkedin/` | LinkedIn PDF import |
+| `src/styles/` | Design tokens and interface styles |
+
+State lives in React Context, with no state library. The providers nest in this order: `CvProvider`, `I18nProvider`, `DocumentProvider`.
+
+### Data model
+
+`CvData` is the only model ([ADR-0006](decisions.md#adr-0006)). Two fields have special formats ([ADR-0024](decisions.md#adr-0024)):
+
+- **Dates** are partial ISO text: `2021`, `2021-03` or `2021-03-15`. Each template picks a display style.
+- **Descriptions** are Markdown. They are edited with Tiptap and displayed with `marked`, then sanitized with DOMPurify.
+
+A `.cv` file is JSON with `format`, `version`, `savedAt` and `document` (template, colors, data, PDF name and CV language). The photo is embedded as a data URL ([ADR-0009](decisions.md#adr-0009)).
+
+### Templates and PDF
+
+```mermaid
+flowchart LR
+  data["CvData + colors"] --> page["CvPage"]
+  page --> scaled["ScaledPage<br/>thumbnails and preview"]
+  page --> print[".print-root<br/>hidden, real size"]
+  print --> pdf["printToPDF<br/>one page"]
+```
+
+`CvPage` picks the template component and passes the colors as CSS variables. The same component feeds the thumbnails, the preview and the print copy, so they always match. On export, the app measures the print copy, sets the page to 612 pt by its height and calls `printToPDF` ([ADR-0007](decisions.md#adr-0007)).
+
+[ADR-0014](decisions.md#adr-0014) lists the steps to add a template.
+
+### LinkedIn import
+
+`extract.ts` reads text and positions from the PDF with pdf.js, loaded only when needed. `parse.ts` turns them into `CvData` by recognizing headings in three languages. It all happens on the Mac ([ADR-0011](decisions.md#adr-0011)).
+
+### Updates
+
+The updater compares the latest GitHub release with the installed version, downloads the `.dmg`, checks it and replaces the app when it quits. It doesn't use `electron-updater`, which needs an Apple certificate.
+
+## Website
+
+Astro 5 with static output ([ADR-0018](decisions.md#adr-0018)). Paths are relative to `apps/website`.
+
+| Path | Contents |
+| --- | --- |
+| `src/pages/index.astro` | The only page: the landing, once per language |
+| `src/layouts/Layout.astro` | `<head>`, language script, scroll animations |
+| `src/components/Landing.astro` | Composes the sections |
+| `src/components/Icon.astro` | Phosphor icons turned into static SVG during the build |
+| `src/i18n/ui.ts` | Strings, section anchors and download links |
+| `src/i18n/sample.ts` | Sample CV texts shown on the page |
+| `src/assets/` | CV images exported from the desktop app, per language |
+
+The page contains the three languages and CSS shows one. An inline script picks it before the first paint: saved choice, then browser language, then English ([ADR-0020](decisions.md#adr-0020)). React is used only while building, to render the icons; the page ships none.
+
+## What must stay in sync
+
+| When this changes | Also update |
+| --- | --- |
+| A template's look or the sample data | The images in `apps/website/src/assets/` and the texts in `src/i18n/sample.ts` |
+| The installer name | `apps/desktop/package.json`, `release.yml`, `updater.cjs` and `ui.ts` on the website |
+| Design tokens | `apps/desktop/src/styles/app.css`, `apps/website/src/styles/global.css` and [`design.md`](design.md) |
+| `CvData` | The form, the LinkedIn import, opening older `.cv` files and every template |

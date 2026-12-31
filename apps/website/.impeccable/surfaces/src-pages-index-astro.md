@@ -11,7 +11,7 @@ Scope: the public landing page of the CV Manager website (`src/pages/index.astro
 
 Audience and action: people who need a CV, arriving from search, a shared link or GitHub, in Spanish, English or Portuguese. They must understand what the app does and download the macOS build. Secondary action: support the project (planned). Proof: the real app and its ten real templates with the fictional Jhon Doe sample. Constraints: free and open source; Apple Silicon only; ad-hoc signed, so the first-launch step is shown openly; no invented users, counts or reviews.
 
-Visual world: inherited from the desktop app (`apps/desktop/docs/DESIGN.md`); no new palette or type system.
+Visual world: inherited from the desktop app (`docs/design.md` at the repository root); no new palette or type system.
 
 ## Direction contract
 
