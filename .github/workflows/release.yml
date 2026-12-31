@@ -2,7 +2,8 @@ name: Release
 
 # Step 2 of a release (ADR-0021). Runs when a pull request from a release/vX.Y.Z branch
 # (opened by prepare-release.yml) is merged into main:
-#   - builds the .dmg on an Apple Silicon runner from the merge commit,
+#   - builds the .dmg on an Apple Silicon runner from the merge commit, signed with
+#     Developer ID and notarized by Apple (ADR-0029; the secrets are in docs/project.md),
 #   - creates the tag vX.Y.Z on that commit and the GitHub release with the .dmg,
 #     a SHA256SUMS.txt and the version's section of CHANGELOG.md.
 # Running it by hand (Actions → Release → Run workflow) builds the .dmg and attaches
@@ -55,6 +56,24 @@ jobs:
             exit 1
           fi
 
+      # Fail before building, not after: an app without them would not be signed or notarized.
+      - name: Check the signing secrets
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          missing=()
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_P8 APPLE_API_KEY_ID APPLE_API_ISSUER; do
+            [[ -n "${!name}" ]] || missing+=("$name")
+          done
+          if (( ${#missing[@]} )); then
+            echo "::error::Missing repository secrets: ${missing[*]}. See docs/project.md."
+            exit 1
+          fi
+
       # pnpm from "packageManager" in package.json and Node.js from .nvmrc (24);
       # the pnpm store is cached between runs.
       - uses: pnpm/setup@v3
@@ -71,15 +90,26 @@ jobs:
       - name: Lint, type check and test
         run: pnpm turbo run lint typecheck test --filter=@cv-manager/desktop
 
-      # Same as `pnpm dist` (vite build + electron-builder, ad-hoc signed, ADR-0003).
+      # Same as `pnpm dist` (vite build + electron-builder), plus notarization, which
+      # electron-builder does when it finds the APPLE_API_* variables.
       # --publish never: the release is created by the next job, not by electron-builder.
       - name: Build the .dmg
         working-directory: apps/desktop
         run: |
           pnpm build
-          pnpm exec electron-builder --mac --arm64 --publish never
+          export APPLE_API_KEY="$RUNNER_TEMP/notary.p8" # electron-builder expects a path
+          trap 'rm -f "$APPLE_API_KEY"' EXIT
+          (umask 077 && printf '%s\n' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY")
+          pnpm exec electron-builder --mac --arm64 --publish never -c.forceCodeSigning=true
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false' # no Apple certificate: keep the ad-hoc signature
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          # electron-builder doesn't sign on pull_request events, and this workflow runs when
+          # the release pull request is merged. Pull requests from forks never get the secrets.
+          CSC_FOR_PULL_REQUEST: 'true'
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
 
       # The website links to releases/latest/download/CV-Manager-macOS-arm64.dmg
       # (DMG_NAME in apps/website/src/i18n/ui.ts), so the name must not change.
@@ -90,6 +120,18 @@ jobs:
             echo "::error::Expected CV-Manager-macOS-arm64.dmg (the website links to it). Found: $(ls *.dmg)"
             exit 1
           fi
+
+      # What Gatekeeper checks on someone else's Mac, on the app inside the .dmg.
+      - name: Check the signature and the notarization
+        working-directory: apps/desktop/release
+        run: |
+          mount="$RUNNER_TEMP/dmg"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" CV-Manager-macOS-arm64.dmg
+          trap 'hdiutil detach "$mount" -force' EXIT
+          app="$mount/CV Manager.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=2 "$app"
 
       - name: Checksum
         working-directory: apps/desktop/release

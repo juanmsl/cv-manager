@@ -1,8 +1,8 @@
 // Firma "ad-hoc" la app de macOS después de empaquetarla.
 // Sin una firma válida, macOS (sobre todo en Apple Silicon) dice que la app
 // está dañada o que no puede verificar que esté libre de malware.
-// Esta firma basta para usarla en tu propio Mac; para distribuirla a otras
-// personas hace falta un certificado Developer ID y notarización (ver README).
+// Es la firma que queda si el equipo no tiene un certificado Developer ID. Si lo
+// tiene, electron-builder la reemplaza justo después (ADR-0029).
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 

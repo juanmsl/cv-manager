@@ -1,11 +1,11 @@
 // Actualizaciones de la app (ADR-0025).
 //
-// La app está firmada ad hoc (ADR-0003), así que electron-updater/Squirrel.Mac no
-// sirve: exige un certificado Developer ID. En su lugar:
+// Sin electron-updater: se publica solo un .dmg y las versiones firmadas ad hoc
+// también deben poder actualizarse. En su lugar:
 //   1. Se consulta el último release de GitHub y se compara con la versión actual.
 //   2. Se descarga el .dmg del release y se verifica con su SHA256SUMS.txt.
 //   3. Se monta el .dmg, se copia "CV Manager.app" a una carpeta temporal y se comprueba
-//      que su versión y su firma sean válidas.
+//      que su versión y su firma sean válidas, y que sea del mismo equipo de Apple.
 //   4. Al salir de la app, un script reemplaza la app instalada por la nueva (y la
 //      vuelve a abrir si se pidió reiniciar). Si algo falla, restaura la anterior.
 // Solo se consulta GitHub: no se envía ningún dato del CV ni de la persona.
@@ -17,6 +17,7 @@ import crypto from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import type { UpdateState } from '../shared/api';
+import { sameTeam, teamOf } from './signature';
 import { newer } from './versions';
 
 interface Release {
@@ -178,7 +179,10 @@ export async function download() {
     // No reemplazar una app que funciona por una que este macOS no puede abrir.
     const minMacOS = await plist('LSMinimumSystemVersion');
     if (newer(minMacOS, process.getSystemVersion())) throw new Error(`macOS ${minMacOS}`);
-    await run('codesign', ['--verify', '--deep', newApp]);
+    // Una app firmada con Developer ID solo se reemplaza por otra del mismo equipo (ADR-0029).
+    const current = bundlePath();
+    const team = current && teamOf((await run('codesign', ['-dv', current])).stderr);
+    await run('codesign', ['--verify', '--deep', '--strict', ...(team ? ['-R', sameTeam(team)] : []), newApp]);
 
     staged = newApp;
     release.dmgPath = dmgPath;

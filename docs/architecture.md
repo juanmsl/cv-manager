@@ -98,7 +98,7 @@ flowchart LR
 
 ### Updates
 
-The updater compares the latest GitHub release with the installed version, downloads the `.dmg`, checks it and replaces the app when it quits. It doesn't use `electron-updater`, which needs an Apple certificate.
+The updater compares the latest GitHub release with the installed version, downloads the `.dmg`, checks it and replaces the app when it quits. A signed app only accepts a version signed by the same Apple team ([ADR-0029](decisions.md#adr-0029)).
 
 ## Website
 

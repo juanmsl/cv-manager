@@ -53,7 +53,7 @@ Run `pnpm lint` and `pnpm typecheck` before saying a change is done (see Working
 - i18n: `src/i18n/es.ts` is the base. `en.ts` and `pt.ts` must have the same keys. The default and fallback language is English (ADR-0010).
 - No autosave: every launch starts clean, and data only persists in `.cv` files the user saves (ADR-0008, ADR-0009).
 - Design system: `docs/design.md` at the repository root (plum accent, Josefin Sans), shared with the website. Product brief: `apps/desktop/docs/PRODUCT.md`.
-- Distribution is ad-hoc signed, with no Apple certificate or notarization (ADR-0003). The installer is always named `CV-Manager-macOS-arm64.dmg`, because the website links to `releases/latest/download/CV-Manager-macOS-arm64.dmg`.
+- Releases are signed with Developer ID and notarized by Apple in `release.yml` (ADR-0029; secrets in `docs/project.md`). Without a certificate, a local build is ad-hoc signed. The installer is always named `CV-Manager-macOS-arm64.dmg`, because the website links to `releases/latest/download/CV-Manager-macOS-arm64.dmg`.
 
 ## Website (`apps/website`)
 

@@ -39,7 +39,7 @@ What is gained, what is lost, and what it requires going forward.
 | [0000](#adr-0000) | Record decisions as ADRs | Superseded by [ADR-0026](#adr-0026) | 2026-11-02 |
 | [0001](#adr-0001) | Desktop app built with Electron, React, Vite and TypeScript | Accepted | 2026-10-31 |
 | [0002](#adr-0002) | pnpm and a controlled Electron install | Accepted | 2026-10-31 |
-| [0003](#adr-0003) | Local distribution with ad-hoc signing | Accepted | 2026-10-31 |
+| [0003](#adr-0003) | Local distribution with ad-hoc signing | Superseded by [ADR-0029](#adr-0029) | 2026-10-31 |
 | [0004](#adr-0004) | Figma-first design in a Boutique Minimalist style | Accepted | 2026-10-31 |
 | [0005](#adr-0005) | Three-step flow with live preview | Accepted | 2026-10-31 |
 | [0006](#adr-0006) | One data model for every template | Accepted | 2026-10-31 |
@@ -65,6 +65,7 @@ What is gained, what is lost, and what it requires going forward.
 | [0026](#adr-0026) | One documentation folder, one decisions file | Accepted | 2026-12-31 |
 | [0027](#adr-0027) | Keep Electron on a supported version | Accepted | 2026-12-31 |
 | [0028](#adr-0028) | Design tokens in a shared package | Accepted | 2026-12-31 |
+| [0029](#adr-0029) | Signed with Developer ID and notarized by Apple | Accepted | 2026-12-31 |
 
 <a id="adr-0000"></a>
 
@@ -130,25 +131,12 @@ pnpm was requested as the package manager. With pnpm, the Electron binary downlo
 
 ## ADR-0003: Local distribution with ad-hoc signing
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0029](#adr-0029)
 - **Date:** 2026-10-31
-- **Updated:** 2026-12-31: the app is distributed publicly with this signature.
 
-### Context
+### Summary
 
-The app started as a personal tool and there is no Apple Developer account. An unsigned `.app`, or one with a broken signature, is reported as damaged or malicious.
-
-### Decision
-
-- `electron-builder` produces a macOS `.dmg` (`pnpm dist`) with `mac.identity: null`.
-- An `afterPack` hook (`scripts/adhoc-sign.cjs`) signs the `.app` ad-hoc before the dmg is created.
-- No notarization.
-
-### Consequences
-
-- It runs on the Mac where it is built, and on other Macs after allowing it in Privacy & Security.
-- The app is now public through GitHub releases ([ADR-0021](#adr-0021)) and still signed ad hoc, so every user has to allow the first launch by hand. The website and the release notes explain how.
-- Getting a Developer ID certificate means a new ADR with Apple signing and notarization that supersedes this one.
+Without an Apple Developer account, the `.app` was signed ad hoc by an `afterPack` hook (`scripts/adhoc-sign.cjs`) and not notarized, so everyone had to allow the first launch by hand. Versions up to 0.2.0 were published this way. The hook remains for local builds on a Mac without a certificate.
 
 <a id="adr-0004"></a>
 
@@ -579,8 +567,8 @@ A release has two steps, each a workflow:
    - Adds a section `## [X.Y.Z] - date` to the top of `CHANGELOG.md` with GitHub's automatic release notes: the pull requests merged since the previous `v*` tag.
    - Pushes the branch `release/vX.Y.Z` and opens the pull request `release: vX.Y.Z` with that changelog.
 2. **Release** (`.github/workflows/release.yml`, runs when a `release/v*` pull request is merged into `main`):
-   - **Build job** (`macos-15`, Apple Silicon; GitHub retired the `macos-14` image on 2026-11-02): checks out the merge commit, checks that the branch matches the version, runs lint and type check for the desktop app and builds the `.dmg` with electron-builder (`--mac --arm64 --publish never`). The app keeps the ad-hoc signature from [ADR-0003](#adr-0003); there is no Apple certificate or notarization.
-   - **Release job**: creates the tag `vX.Y.Z` on the merge commit and the GitHub release with the `.dmg` and a `SHA256SUMS.txt`. The notes are `.github/release-notes.md` (download and first-launch steps) followed by the version's section of `CHANGELOG.md`. Versions with a suffix (`1.0.0-beta.1`) are marked as pre-releases.
+   - **Build job** (`macos-15`, Apple Silicon; GitHub retired the `macos-14` image on 2026-11-02): checks out the merge commit, checks that the branch matches the version, runs lint and type check for the desktop app and builds the `.dmg` with electron-builder (`--mac --arm64 --publish never`). The app is signed and notarized ([ADR-0029](#adr-0029)).
+   - **Release job**: creates the tag `vX.Y.Z` on the merge commit and the GitHub release with the `.dmg` and a `SHA256SUMS.txt`. The notes are `.github/release-notes.md` (download and requirements) followed by the version's section of `CHANGELOG.md`. Versions with a suffix (`1.0.0-beta.1`) are marked as pre-releases.
    - Run by hand, it builds the `.dmg` and attaches it to the run, to test a build without publishing. With the `publish` input checked (only from `main`), it also creates the tag and the release for the version in `apps/desktop/package.json`; this recovers a release whose run after the merge failed or was cancelled.
 - The tag is created at release time, on the commit in `main`, so it is correct whatever merge method is used (merge, squash or rebase).
 - The installer has a stable name without the version, `CV-Manager-macOS-arm64.dmg` (`mac.artifactName`), so the website links straight to the file in the latest release: `https://github.com/juanmsl/cv-manager/releases/latest/download/CV-Manager-macOS-arm64.dmg`. GitHub resolves `latest` to the newest release that is not a pre-release, so the link never needs updating. The version is in the release title and tag.
@@ -593,7 +581,6 @@ A release has two steps, each a workflow:
 - Pull requests opened with the default `GITHUB_TOKEN` don't trigger other workflows, so CI doesn't run on the release pull request. Adding a `RELEASE_TOKEN` secret (fine-grained token with *Contents* and *Pull requests* read and write) makes the workflow use it, and CI runs.
 - Only Apple Silicon builds are published; an Intel or universal build would need another target.
 - macOS runners count more minutes than Linux ones on private repositories; the build runs only for release pull requests or by hand.
-- When the app gets a Developer ID certificate, the signing and notarization secrets are added to the build job and [ADR-0003](#adr-0003) is superseded.
 
 <a id="adr-0022"></a>
 
@@ -687,13 +674,13 @@ Start and end dates were free text ("2021"), so every template printed whatever 
 
 - **Status:** Accepted
 - **Date:** 2026-11-06
-- **Updated:** 2026-12-31: the checksum file is required.
+- **Updated:** 2026-12-31: the checksum file is required, and signed apps check the Apple team ([ADR-0029](#adr-0029)).
 
 ### Context
 
 New versions are published as GitHub releases ([ADR-0021](#adr-0021)) with `CV-Manager-macOS-arm64.dmg` and `SHA256SUMS.txt`. People should be able to update from the app: check on demand, get a notice when there is a new version, install it replacing the current one, and optionally do it all automatically.
 
-The usual tool, `electron-updater` (Squirrel.Mac), only works with apps signed with an Apple Developer ID: it checks that the new version has the same designated requirement as the installed one. CV Manager is signed ad hoc ([ADR-0003](#adr-0003)), so that check always fails.
+The usual tool, `electron-updater` (Squirrel.Mac), only works with apps signed with an Apple Developer ID: it checks that the new version has the same designated requirement as the installed one. CV Manager was signed ad hoc ([ADR-0003](#adr-0003)) when this was decided, so that check always failed.
 
 ### Decision
 
@@ -701,7 +688,7 @@ A small updater in the main process (`electron/updater.ts`):
 
 1. **Check:** GitHub's `releases/latest` API for `juanmsl/cv-manager`, compared with `app.getVersion()` (semver). Pre-releases are not offered. It runs 4 seconds after launch, every 6 hours while the app is open, and from **CV Manager → Check for Updates…**. Only GitHub is contacted; no CV or personal data is sent.
 2. **Download:** the release's `.dmg`, with progress, verified against the release's `SHA256SUMS.txt`. A release without that file is not installed.
-3. **Prepare:** the `.dmg` is mounted read-only (`hdiutil`), `CV Manager.app` is copied to a temporary folder (`ditto`), and its version, minimum macOS version and signature (`codesign --verify --deep`) are checked.
+3. **Prepare:** the `.dmg` is mounted read-only (`hdiutil`), `CV Manager.app` is copied to a temporary folder (`ditto`), and its version, minimum macOS version and signature (`codesign --verify --deep --strict`) are checked. If the installed app is signed with Developer ID, the new one must be from the same Apple team.
 4. **Install:** when the app quits, a detached shell script waits for the process to end, moves the installed app aside, copies the new one into its place, restores the old one if the copy fails, and reopens it when the person chose **Restart and update**. The new app is not quarantined because the download is made by the app itself, not by a browser.
    - Unsaved changes still go through the usual "Save changes?" dialog before quitting.
    - If the app cannot be replaced (running from the `.dmg`, from a read-only location, or in development), the downloaded installer is opened instead so the person can drag the app to Applications.
@@ -712,8 +699,7 @@ In the interface (`components/UpdateToast.tsx`), a notice in the bottom-right co
 
 ### Consequences
 
-- Updates work without an Apple Developer account. If the app gets a Developer ID later, this can move to `electron-updater`.
-- The checksum and signature checks protect against corrupted or tampered downloads. They don't prove who published the release, which the GitHub release itself must guarantee.
+- Updates also work from the versions signed ad hoc (up to 0.2.0). Those only check that the download is intact, not who published it.
 - The update check is a network request, so the app now goes online when opened, if a connection is available. Everything else still works offline.
 - The installer is named `CV-Manager-macOS-arm64.dmg` in every release, which the updater looks for first.
 
@@ -790,3 +776,32 @@ The website uses the app's colors, typefaces and shadows, but kept its own copy 
 
 - A color changes in one place for both apps.
 - CV templates are still independent: their colors belong to the CV ([ADR-0014](#adr-0014)).
+
+<a id="adr-0029"></a>
+
+## ADR-0029: Signed with Developer ID and notarized by Apple
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+### Context
+
+With an ad-hoc signature ([ADR-0003](#adr-0003)), macOS blocks the first launch and people have to allow the app in System Settings. There is now an Apple Developer account.
+
+### Decision
+
+- `release.yml` signs the app with a **Developer ID Application** certificate and electron-builder has Apple notarize it. The secrets are listed in [`project.md`](project.md#signing-secrets).
+- Notarization uses an **App Store Connect API key**, not an Apple ID with an app-specific password: it isn't tied to a person's password and can be revoked on its own.
+- A release that can't be signed or notarized fails. The workflow checks the secrets first, sets `forceCodeSigning`, and at the end checks the app inside the `.dmg` as Gatekeeper would.
+- `CSC_FOR_PULL_REQUEST` is on because the workflow starts when the release pull request is merged, and electron-builder doesn't sign on that event by default. The job only runs for merged `release/v*` branches or by hand.
+- The app uses the hardened runtime with a single entitlement, `allow-jit`, which V8 needs (`build/entitlements.mac.plist`).
+- The updater ([ADR-0025](#adr-0025)) stays. An app signed with Developer ID only accepts a new version from the same Apple team, read from its own signature.
+- Local builds use the certificate if the keychain has one, and an ad-hoc signature otherwise.
+
+### Consequences
+
+- The app opens without extra steps on any supported Mac.
+- A tampered release is rejected by installed apps unless it is signed with the same team's certificate.
+- The certificate's name and team are visible in the app's signature.
+- Releases depend on Apple's notarization service and take a few minutes longer.
+- Moving to another Apple team would break updates from the installed versions.
