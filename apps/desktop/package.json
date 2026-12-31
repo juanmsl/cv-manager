@@ -65,7 +65,7 @@
         "dmg"
       ],
       "artifactName": "CV-Manager-macOS-${arch}.${ext}",
-      "identity": null,
+      "hardenedRuntime": true,
       "extendInfo": {
         "UTExportedTypeDeclarations": [
           {

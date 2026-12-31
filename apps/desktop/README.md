@@ -37,25 +37,17 @@ pnpm dist            # from apps/desktop, or `pnpm dist:desktop` from the root
 
 Creates a `.dmg` installer in `apps/desktop/release/`. Open it and drag **CV Manager** to Applications.
 
-The app is signed ad-hoc (no Apple certificate), which is enough to use it on your own Mac.
-If macOS says it can't verify the app is free of malware:
-
-1. Try to open it once and dismiss the warning.
-2. Go to **System Settings → Privacy & Security**, scroll to the message about
-   “CV Manager” and click **Open Anyway**.
-
-Or, from Terminal (removes the quarantine flag):
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/CV Manager.app"
-```
+If your keychain has a **Developer ID Application** certificate, the app is signed with it (macOS asks
+for permission to use the key; choose **Always Allow**). Otherwise it is signed ad-hoc, which is enough
+to use it on your own Mac. Local builds are not notarized unless you set the `APPLE_API_*` variables.
+See [ADR-0029](../../docs/decisions.md#adr-0029).
 
 ### Published releases
 
 Releases on GitHub are prepared and built by GitHub Actions: *Prepare release* bumps the version and
 opens a release pull request; merging it builds the `.dmg` and publishes the release (see
-[`docs/project.md`](../../docs/project.md#releasing-the-desktop-app)). They use the same ad-hoc signature, so the first launch needs
-the same **Open Anyway** step.
+[`docs/project.md`](../../docs/project.md#releasing-the-desktop-app)). They are signed with Developer ID
+and notarized by Apple, so they open without extra steps.
 
 ### Updates
 
@@ -63,14 +55,6 @@ The app checks GitHub for a new release when it opens (and every 6 hours while o
 offers to **download and install** it; it is replaced when you quit, or right away with **Restart
 and update**. Use **CV Manager → Check for Updates…** to check on demand, and **Update
 Automatically** to download and install new versions without asking. See [ADR-0025](../../docs/decisions.md#adr-0025).
-
-### Distributing it to other people
-
-Opening without warnings on any Mac requires an Apple Developer Program account, a
-**Developer ID Application** certificate and notarizing the app with Apple. Once you have them,
-remove `"identity": null` and `afterPack` from `package.json` and set the electron-builder
-environment variables (`CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_ID`,
-`APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`). See [ADR-0003](../../docs/decisions.md#adr-0003).
 
 ## How it works
 
