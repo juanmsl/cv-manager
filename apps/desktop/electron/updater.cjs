@@ -54,8 +54,8 @@ function set(patch) {
 
 // --- Versiones ----------------------------------------------------------------
 function parse(v) {
-  const m = /^v?(\d+)\.(\d+)\.(\d+)/.exec(String(v || ''));
-  return m ? m.slice(1).map(Number) : null;
+  const m = /^v?(\d+)\.(\d+)(?:\.(\d+))?/.exec(String(v || ''));
+  return m ? m.slice(1).map((n) => Number(n || 0)) : null;
 }
 function newer(a, b) {
   const x = parse(a);
@@ -165,8 +165,13 @@ async function download() {
       await run('hdiutil', ['detach', mount, '-force']).catch(() => {});
     }
     const newApp = path.join(dir, appName);
-    const { stdout } = await run('/usr/libexec/PlistBuddy', ['-c', 'Print CFBundleShortVersionString', path.join(newApp, 'Contents', 'Info.plist')]);
-    if (stdout.trim() !== release.version) throw new Error(`versión ${stdout.trim()}`);
+    const plist = async (key) =>
+      (await run('/usr/libexec/PlistBuddy', ['-c', `Print ${key}`, path.join(newApp, 'Contents', 'Info.plist')])).stdout.trim();
+    const version = await plist('CFBundleShortVersionString');
+    if (version !== release.version) throw new Error(`versión ${version}`);
+    // No reemplazar una app que funciona por una que este macOS no puede abrir.
+    const minMacOS = await plist('LSMinimumSystemVersion');
+    if (newer(minMacOS, process.getSystemVersion())) throw new Error(`macOS ${minMacOS}`);
     await run('codesign', ['--verify', '--deep', newApp]);
 
     staged = newApp;

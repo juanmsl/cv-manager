@@ -28,7 +28,7 @@ Success means going from opening the app to a PDF ready to send in minutes, and 
 
 | Limit | Decision |
 | --- | --- |
-| macOS on Apple Silicon only | [ADR-0021](decisions.md#adr-0021) |
+| macOS 13 or later, on Apple Silicon only | [ADR-0021](decisions.md#adr-0021), [ADR-0027](decisions.md#adr-0027) |
 | Signed ad hoc, not notarized: the first launch must be allowed by hand | [ADR-0003](decisions.md#adr-0003) |
 | The PDF is always one page, Letter width, growing downward | [ADR-0007](decisions.md#adr-0007) |
 | Nothing is saved automatically; every launch starts clean | [ADR-0008](decisions.md#adr-0008) |
