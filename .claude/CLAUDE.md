@@ -5,7 +5,7 @@ Turborepo + pnpm monorepo with two apps:
 - `apps/desktop` (`@cv-manager/desktop`): the macOS app, Electron + React + Vite + TypeScript. It builds a CV from data cards and interchangeable templates and exports it as a single-page PDF.
 - `apps/website` (`@cv-manager/website`): the Astro landing page, published with GitHub Pages at https://cv-manager.juanmsl.com.
 
-Read `README.md`, `apps/desktop/README.md` and `apps/website/README.md` for details. Decisions are in `docs/adr/` (index in `docs/adr/README.md`). Read the related ADR before changing something it covers.
+Documentation is indexed in `docs/README.md`: `context.md` (product), `project.md` (workflow, releases), `architecture.md`, `design.md` and `decisions.md` (every ADR, one section each: search for `ADR-NNNN`). Each app also has a README. Read the related ADR before changing something it covers.
 
 ## Working agreements
 
@@ -17,7 +17,7 @@ Read `README.md`, `apps/desktop/README.md` and `apps/website/README.md` for deta
   - `gh pr create --base main --title "<conventional commit title>" --body-file <file>`. Keep PR bodies in `Claude outputs/` (git-ignored).
   - If this environment can't push or reach GitHub, say so and give Juan those exact commands to run.
 - Commit messages follow Conventional Commits with a scope when it helps: `feat(desktop): …`, `feat(website): …`, `fix(ci): …`, `chore: …`. Explain the why in the body.
-- A new decision gets a new ADR (copy `docs/adr/template.md` to the next free number and add it to the index). Update the READMEs when behavior or setup changes.
+- A new decision gets a new ADR: a section at the end of `docs/decisions.md` with the next free number, plus its row in the index (ADR-0026). Update the affected document in `docs/` and the READMEs when behavior, structure or setup changes.
 - Never commit real personal data. Sample data and placeholders use the fictional profile **Jhon Doe** with `example.com` addresses (ADR-0013).
 
 ## Toolchain
@@ -50,7 +50,7 @@ Run `pnpm lint` and `pnpm typecheck` before saying a change is done (see Working
 - Dates are partial ISO strings (year, year-month or full date). Each template formats them with `src/dates.ts`. Descriptions are Markdown edited with Tiptap (`RichField`) and rendered with `<Rich>` (marked + DOMPurify) (ADR-0024).
 - i18n: `src/i18n/es.ts` is the base. `en.ts` and `pt.ts` must have the same keys. The default and fallback language is English (ADR-0010).
 - No autosave: every launch starts clean, and data only persists in `.cv` files the user saves (ADR-0008, ADR-0009).
-- Design system: `docs/DESIGN.md` (plum accent, Josefin Sans). Product context: `docs/PRODUCT.md`.
+- Design system: `docs/design.md` at the repository root (plum accent, Josefin Sans), shared with the website. Product brief: `apps/desktop/docs/PRODUCT.md`.
 - Distribution is ad-hoc signed, with no Apple certificate or notarization (ADR-0003). The installer is always named `CV-Manager-macOS-arm64.dmg`, because the website links to `releases/latest/download/CV-Manager-macOS-arm64.dmg`.
 
 ## Website (`apps/website`)

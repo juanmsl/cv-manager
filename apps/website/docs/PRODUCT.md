@@ -20,22 +20,23 @@ The product it promotes: a native, offline macOS app where you enter your data o
 
 ## Operating Context
 
-- Download: the `.dmg` from the latest GitHub release (`https://github.com/juanmsl/cv-manager/releases/latest`).
+- Download: the `.dmg` of the latest GitHub release, through a direct link (`DOWNLOAD_URL` in `src/i18n/ui.ts`).
 - Requirements: macOS on Apple Silicon (arm64). There is no Intel build yet.
 - The app is signed ad-hoc, not notarized by Apple: on first launch macOS asks the user to allow it in System Settings → Privacy & Security → "Open Anyway". The site states this openly with a short first-launch guide.
 - App flow being promoted: 1) pick a template, 2) fill in details (with live preview, LinkedIn PDF import), 3) export a single-page PDF. Ten templates; UI in Spanish, English and Portuguese; `.cv` files to save and reopen.
 
 ## Capabilities and Constraints
 
-- Static site built with Astro in `apps/website` (monorepo, see `docs/adr/0017`, `0018`).
+- Static site built with Astro in `apps/website` (monorepo, see [ADR-0017](../../../docs/decisions.md#adr-0017), [ADR-0018](../../../docs/decisions.md#adr-0018)).
 - Content in Spanish, English and Portuguese, with a language selector.
 - Free download; the source code is public on GitHub. Donations to support the project are planned: the site reserves a place to invite support, but the donation method is undecided (hosted option such as Stripe Payment Links, GitHub Sponsors or Ko-fi first).
-- Open decisions: license, domain and hosting, donation provider.
+- Published on GitHub Pages at https://cv-manager.juanmsl.com ([ADR-0022](../../../docs/decisions.md#adr-0022)).
+- Open decisions: license, donation provider.
 
 ## Brand Commitments
 
 - Name: CV Manager.
-- Must feel like the same product as the desktop app (see `apps/desktop/docs/DESIGN.md`): the app's identity carries over to the site.
+- Must feel like the same product as the desktop app (see [`docs/design.md`](../../../docs/design.md)): the app's identity carries over to the site.
 - App icon and `.cv` document icon exist in `apps/desktop/build/`.
 
 ## Evidence on Hand

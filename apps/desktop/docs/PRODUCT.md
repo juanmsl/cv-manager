@@ -31,10 +31,10 @@ Three-step flow: 1) template selector (gallery), 2) data configuration (form by 
 ## Capabilities and Constraints
 
 - Data model: photo (crop, B/W option), name, job title, profile summary, contact (email, phone, city), social links[], experience[] (role, company, dates or "current", description, bullet achievements; reorderable), education[] (institution, degree, dates), skills[] (name, category, optional level 0–100), languages[] (language, level), free note, template colors (primary, text, accent).
-- Works offline; nothing is stored automatically. Every launch starts clean with fictional sample data; CVs are kept only as `.cv` files the user saves (see `docs/adr/0008`, `0009`).
-- The PDF is always a single page: Letter width, at least Letter height, growing downward to fit long content (see `docs/adr/0007`).
+- Works offline (it only contacts GitHub, to look for updates); no CV data is stored automatically. Every launch starts clean with fictional sample data; CVs are kept only as `.cv` files the user saves (see [ADR-0008](../../../docs/decisions.md#adr-0008), [ADR-0009](../../../docs/decisions.md#adr-0009)).
+- The PDF is always a single page: Letter width, at least Letter height, growing downward to fit long content (see [ADR-0007](../../../docs/decisions.md#adr-0007)).
 - PDF must match the preview exactly (fonts, colors, sharp images).
-- UI in Spanish, English and Portuguese, always starting in the system language; the CV's section titles can use a different language (see `docs/adr/0010`). Multiple CVs are handled as separate `.cv` files.
+- UI in Spanish, English and Portuguese, always starting in the system language; the CV's section titles can use a different language (see [ADR-0010](../../../docs/decisions.md#adr-0010)). Multiple CVs are handled as separate `.cv` files.
 
 ## Brand Commitments
 
