@@ -1,16 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AppState, TemplateId } from '../types';
-import { Columna } from './Columna';
-import { Retrato } from './Retrato';
-import { Editorial } from './Editorial';
-import { Lineal } from './Lineal';
-import { Marco } from './Marco';
-import { Ejecutivo } from './Ejecutivo';
-import { Tarjetas } from './Tarjetas';
-import { Boutique } from './Boutique';
-import { Panel } from './Panel';
-import { Sereno } from './Sereno';
-import './templates.css';
+import { templateOf } from './registry';
 import { cvLangOf, makeT } from '../i18n';
 
 // El CV siempre es una sola página: ancho Carta (8,5 in) y alto mínimo Carta
@@ -31,19 +21,6 @@ export function pageDims(hPt: number) {
 /** ¿El contenido no cabe en Carta y la hoja se alarga? */
 export const isTaller = (hPt: number) => hPt > PAGE_MIN_H_PT + 0.5;
 
-const COMPONENTS: Record<TemplateId, typeof Columna> = {
-  columna: Columna,
-  retrato: Retrato,
-  editorial: Editorial,
-  lineal: Lineal,
-  marco: Marco,
-  ejecutivo: Ejecutivo,
-  tarjetas: Tarjetas,
-  boutique: Boutique,
-  panel: Panel,
-  sereno: Sereno,
-};
-
 interface Props {
   state: AppState;
   template?: TemplateId;
@@ -56,7 +33,7 @@ interface Props {
 
 export function CvPage({ state, template, highlightId, onHeight, className }: Props) {
   const tpl = template ?? state.template;
-  const Comp = COMPONENTS[tpl];
+  const Comp = templateOf(tpl).component;
   const c = state.colors[tpl];
   const ref = useRef<HTMLDivElement>(null);
 

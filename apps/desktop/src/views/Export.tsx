@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useCv } from '../state';
-import { TEMPLATES, suggestFileName } from '../sample';
+import { suggestFileName } from '../cv';
+import { TEMPLATES } from '../templates/registry';
 import type { TemplateId } from '../types';
 import { PAGE_MIN_H_PT, PAGE_W_PT, PT_TO_PX, ScaledPage, isTaller, pageDims } from '../templates/CvPage';
 import { Field, Icon } from '../components/ui';

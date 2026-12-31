@@ -1,6 +1,8 @@
 // Formato de los archivos .cv: guardar, abrir (también los de versiones anteriores)
 // y saber si hay cambios sin guardar. Sin React, para poder probarlo aparte.
-import { EMPTY_DATA, TEMPLATES, fullName, initialState, sampleLangOf } from './sample';
+import { EMPTY_DATA, fullName } from './cv';
+import { initialState, sampleLangOf } from './sample';
+import { isTemplateId } from './templates/registry';
 import type { CvFilePayload, Lang } from '../shared/api';
 import type { AppState } from './types';
 
@@ -66,7 +68,7 @@ export function parseCvFile(file: CvFilePayload, uiLang: Lang | null | undefined
     // Archivos de versiones con menos campos o plantillas: se completa lo que falte.
     data: { ...structuredClone(EMPTY_DATA), ...payload.data },
     colors: { ...base.colors, ...payload.colors },
-    template: TEMPLATES.some((x) => x.id === payload.template) ? payload.template : base.template,
+    template: isTemplateId(payload.template) ? payload.template : base.template,
     uiLang,
     isSample: false,
     version: 1,

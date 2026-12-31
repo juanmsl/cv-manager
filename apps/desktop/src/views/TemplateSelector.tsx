@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useCv } from '../state';
-import { TEMPLATES } from '../sample';
+import { TEMPLATES } from '../templates/registry';
 import { ScaledPage } from '../templates/CvPage';
 import { Icon } from '../components/ui';
 import { useT } from '../i18n';

@@ -1,4 +1,4 @@
-import { period } from '../sample';
+import { period } from '../dates';
 import { hl, type TemplateProps, dateFormat, Rich } from './shared';
 import { Achievements, contactItems, linkItems } from './parts';
 import './Lineal.css';

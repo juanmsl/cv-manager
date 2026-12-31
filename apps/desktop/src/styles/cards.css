@@ -1,0 +1,201 @@
+/* Fichas */
+.card {
+  background: var(--bg-surface);
+  border: 0.5px solid var(--line-separator);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  transition: box-shadow 240ms var(--ease-out), border-color 240ms;
+}
+.card::before {
+  content: '';
+  display: block;
+  height: 1.5px;
+  background: var(--line-ruled);
+}
+.card.is-open {
+  border-color: rgb(91 63 115 / 0.35);
+  box-shadow: var(--shadow-soft);
+}
+.card.is-open::before {
+  height: 2px;
+  background: var(--accent);
+}
+.card.is-dragging {
+  opacity: 0.45;
+}
+.card.is-drop-target {
+  box-shadow: 0 -3px 0 var(--accent);
+}
+.card-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px 11px 10px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: default;
+}
+.card-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: default;
+}
+.card-toggle:focus-visible {
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.card-grip {
+  color: var(--text-tertiary);
+  cursor: grab;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 24px;
+}
+.card-grip:active {
+  cursor: grabbing;
+}
+.card-text {
+  flex: 1;
+  min-width: 0;
+}
+.card-text strong {
+  display: block;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-text span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.card-text .is-empty {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+.card-dates {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+.is-open .card-dates {
+  color: var(--accent);
+}
+.card-chevron {
+  color: var(--text-tertiary);
+  transition: transform 200ms var(--ease-out);
+}
+.is-open .card-chevron {
+  transform: rotate(90deg);
+}
+.card-body {
+  border-top: 1px solid var(--line-ruled);
+  padding: 16px 20px 18px 38px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.card-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 0.5px solid var(--line-separator);
+  margin-top: 2px;
+}
+.card-foot .spacer {
+  flex: 1;
+}
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bullet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px 2px 10px;
+  border-radius: 8px;
+  background: var(--bg-window);
+}
+.bullet::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+.bullet input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+}
+.bullet input:focus {
+  outline: none;
+}
+.bullet:focus-within {
+  box-shadow: 0 0 0 2px rgb(91 63 115 / 0.25);
+}
+
+.level-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 150px 44px 24px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  border: 0.5px solid var(--line-separator);
+  border-radius: 10px;
+}
+.level-row--lang {
+  grid-template-columns: 16px minmax(0, 1fr) 120px 120px 40px 24px;
+}
+.level-row.is-dragging {
+  opacity: 0.45;
+}
+.level-row.is-drop-target {
+  box-shadow: 0 -3px 0 var(--accent);
+}
+.level-value {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.empty {
+  padding: 36px 24px;
+  text-align: center;
+  border: 1px dashed var(--line-field);
+  border-radius: var(--radius-card);
+  color: var(--text-secondary);
+}
+.empty strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.empty p {
+  margin: 0 0 14px;
+}

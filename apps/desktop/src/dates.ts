@@ -82,3 +82,16 @@ export function weekdayNames(lang: Lang, firstDay: number) {
 }
 
 export const firstDayOfWeek = (lang: Lang) => (lang === 'en' ? 0 : 1);
+
+/**
+ * Periodo "inicio — fin" de una experiencia o estudio: "2021 — actual",
+ * "mar 2019 — dic 2021" o una sola fecha. `present` = palabra para "actual";
+ * `format` = cómo muestra las fechas la plantilla (ver dates.ts).
+ */
+export function period(start: string, end: string, current = false, present = 'actual', format?: DateFormat) {
+  const f = (v: string) => (format ? formatDate(v, format.lang, format.style) : v.trim());
+  const s = start ? f(start) : '';
+  const e = current ? present : end ? f(end) : '';
+  if (s && e && s !== e) return `${s} — ${e}`;
+  return s || e || '';
+}

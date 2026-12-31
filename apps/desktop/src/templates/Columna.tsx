@@ -1,5 +1,6 @@
-import { period } from '../sample';
+import { period } from '../dates';
 import { CvPhoto, hl, type TemplateProps, dateFormat, Rich } from './shared';
+import './Columna.css';
 
 export function Columna({ data: d, highlightId, t }: TemplateProps) {
   // Fechas: estilo 'short' (ver dates.ts)

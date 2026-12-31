@@ -5,7 +5,8 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import type { Lang } from '../../shared/api';
 import { useCv } from '../state';
-import { sampleData, sampleLangOf, suggestFileName } from '../sample';
+import { suggestFileName } from '../cv';
+import { sampleData, sampleLangOf } from '../sample';
 import { es } from './es';
 import { en } from './en';
 import { pt } from './pt';

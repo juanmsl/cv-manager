@@ -212,7 +212,7 @@ Switching templates must never lose information, and adding templates must not r
 
 - `CvData` (`src/types.ts`) is the only model: photo, name, title, profile, contact, links, experience (with achievements), education, skills (level 0–100), languages (level and label) and a note.
 - Templates only **read** `CvData`; they never store data of their own.
-- Colors are per template (`colors[templateId]`: `primary`, `text`, `accent`) with defaults in `DEFAULT_COLORS`.
+- Colors are per template (`colors[templateId]`: `primary`, `text`, `accent`) with defaults in `src/templates/registry.ts`.
 - Anything a template cannot show is omitted; sections a mockup has but the model lacks (references, interests, certifications…) are covered by **Note**, or need an ADR that extends the model.
 - Extending `CvData` means updating the form, the LinkedIn import, `.cv` files (backward compatible) and every template.
 
@@ -382,6 +382,7 @@ The repository may be public. The first sample data belonged to a real person.
 
 - **Status:** Accepted
 - **Date:** 2026-11-02
+- **Updated:** 2026-12-31: templates are declared in a single registry.
 
 ### Context
 
@@ -390,12 +391,13 @@ Templates are based on mockups (`cv-templates/Template N.jpg`) and must look the
 ### Decision
 
 - Each template is its own React component in `src/templates/<Name>.tsx` with its CSS in `<Name>.css`, its own class prefix (`lin-`, `mar-`…), measurements in **pt**, and colors only through `--cv-primary`, `--cv-text` and `--cv-accent`.
+- Styles shared by every template are in `base.css`, which `registry.ts` imports first so that each template can override them.
 - Page backgrounds use `.cv-page.cv-<id>` (the base `.cv-page` sets a white background).
 - Shared pieces live in `shared.tsx` (photo, highlight) and `parts.tsx` (contact items with icons, achievements).
 - Adding a template means:
   1. Save the mockup in `cv-templates/`.
-  2. Add the id to `TemplateId` (`src/types.ts`), to `TEMPLATES` and `DEFAULT_COLORS` (`src/sample.ts`) and to `COMPONENTS` (`src/templates/CvPage.tsx`).
-  3. Add `tpl.<id>.name/desc` in all three languages.
+  2. Create the component and its CSS, and add one entry to `src/templates/registry.ts` with the id, the component and the default colors.
+  3. Add `tpl.<id>.name/desc` in all three languages (the type check fails without them).
   4. Check with the sample data, with and without a photo, that the PDF is a single page.
 - The mockup's **style** is reproduced, not its content; sections the model lacks are omitted or covered by Note ([ADR-0006](#adr-0006)).
 - Fonts: system fonts and Josefin Sans; script styles use macOS fonts with fallbacks (`Snell Roundhand`, `Apple Chancery`, `cursive`).
@@ -668,7 +670,7 @@ Start and end dates were free text ("2021"), so every template printed whatever 
 
 - Profile, note and the experience and education descriptions use a Notion-style editor (`components/RichField.tsx`, Tiptap with the Markdown extension): Markdown shortcuts are formatted as you type (`**bold**`, `*italic*`, `- ` and `1. ` lists), and selecting text shows a small toolbar. Headings, quotes, code and rules are turned off; links are kept.
 - The value is stored as **Markdown text**, so the data model and `.cv` files don't change shape, and old plain text is still valid.
-- Templates render it with `<Rich>` (`templates/shared.tsx`): `marked` (with line breaks kept) and `DOMPurify` limited to paragraphs, emphasis, lists and links. List styles come from `.cv-rich` in `templates.css`, not from each template's own bullet styles.
+- Templates render it with `<Rich>` (`templates/shared.tsx`): `marked` (with line breaks kept) and `DOMPurify` limited to paragraphs, emphasis, lists and links. List styles come from `.cv-rich` in `base.css`, not from each template's own bullet styles.
 - The "Achievements" list of each experience stays as it is.
 
 ### Consequences

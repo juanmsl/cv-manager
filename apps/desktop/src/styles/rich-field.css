@@ -1,0 +1,104 @@
+/* Texto con formato (components/RichField.tsx) --------------------------- */
+.rich {
+  position: relative;
+}
+.rich-input {
+  width: 100%;
+  border: 0.5px solid var(--line-field);
+  background: var(--bg-field);
+  border-radius: var(--radius-control);
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-primary);
+  cursor: text;
+  transition: border-color 140ms, box-shadow 140ms;
+  overflow-wrap: anywhere;
+}
+.rich-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(91 63 115 / 0.16);
+}
+.rich-input p {
+  margin: 0;
+}
+.rich-input p + p,
+.rich-input p + ul,
+.rich-input p + ol,
+.rich-input ul + p,
+.rich-input ol + p {
+  margin-top: 6px;
+}
+.rich-input ul,
+.rich-input ol {
+  margin: 0;
+  padding-left: 18px;
+}
+.rich-input li > p {
+  margin: 0;
+}
+.rich-input strong {
+  font-weight: 600;
+}
+.rich-input a {
+  color: var(--accent);
+}
+.rich-input p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+.rich-menu {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--text-primary);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
+}
+.rich-menu button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: rgb(255 255 255 / 0.85);
+  font: inherit;
+  font-size: 13px;
+}
+.rich-menu button:hover {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+.rich-menu button[aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.22);
+  color: #fff;
+}
+.row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+}
+.row > * {
+  flex: 1;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.check input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+input[type='range'] {
+  width: 100%;
+}

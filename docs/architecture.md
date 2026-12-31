@@ -58,13 +58,14 @@ The window never leaves the app's own page: web and mail links open in the brows
 | `src/document.tsx` | `DocumentProvider` / `useDocument`: `.cv` files and unsaved changes |
 | `src/i18n/` | `I18nProvider` / `useT`; `es.ts` is the base dictionary |
 | `src/types.ts` | `CvData` and `AppState` |
-| `src/sample.ts` | Template list, default colors, sample data, factories for new items |
+| `src/cv.ts` | Empty values for new items, names derived from the data |
+| `src/sample.ts` | Sample data in the three languages |
 | `src/dates.ts` | Partial dates and their formats |
-| `src/views/` | Template, Details and Export |
+| `src/views/` | Template, Details (one file per section in `sections/`) and Export |
 | `src/components/` | Cards, fields, date picker, rich text editor, dialogs |
-| `src/templates/` | The ten templates and the page that hosts them |
+| `src/templates/` | The ten templates, their registry (`registry.ts`) and the page that hosts them |
 | `src/linkedin/` | LinkedIn PDF import |
-| `src/styles/` | Design tokens and interface styles |
+| `src/styles/` | Design tokens and interface styles, one file per area; `app.css` sets the order |
 
 State lives in React Context, with no state library. The providers nest in this order: `CvProvider`, `I18nProvider`, `DocumentProvider`.
 

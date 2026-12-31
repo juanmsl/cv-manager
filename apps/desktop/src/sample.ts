@@ -1,37 +1,7 @@
-import type { AppState, CvColors, CvData, TemplateId } from './types';
+import type { AppState, CvData } from './types';
 import type { Lang } from './i18n';
-import { formatDate, type DateFormat } from './dates';
-
-export const uid = () => Math.random().toString(36).slice(2, 10);
-
-/** Plantillas disponibles (nombre y descripción vienen de i18n: tpl.<id>.name/desc). */
-export const TEMPLATES: { id: TemplateId }[] = [
-  { id: 'columna' },
-  { id: 'retrato' },
-  { id: 'editorial' },
-  { id: 'lineal' },
-  { id: 'marco' },
-  { id: 'ejecutivo' },
-  { id: 'tarjetas' },
-  { id: 'boutique' },
-  { id: 'panel' },
-  { id: 'sereno' },
-];
-
-export const DEFAULT_COLORS: Record<TemplateId, CvColors> = {
-  columna: { primary: '#2D3039', text: '#4A4B50', accent: '#FFFFFF' },
-  retrato: { primary: '#141414', text: '#333333', accent: '#B5B5B5' },
-  editorial: { primary: '#161616', text: '#333333', accent: '#C8DD00' },
-  lineal: { primary: '#1A1A1A', text: '#454545', accent: '#1A1A1A' },
-  marco: { primary: '#111111', text: '#3A3A3A', accent: '#111111' },
-  ejecutivo: { primary: '#1E1E1E', text: '#6B6B6B', accent: '#1E1E1E' },
-  tarjetas: { primary: '#141A2E', text: '#3B4256', accent: '#5B3FE0' },
-  boutique: { primary: '#2B2B2B', text: '#4A4A4A', accent: '#E39B7B' },
-  panel: { primary: '#2E2E2E', text: '#555555', accent: '#E4E4E4' },
-  sereno: { primary: '#1F3A68', text: '#36425A', accent: '#DCE7F5' },
-};
-
-export const COLOR_PRESETS = ['#2D3039', '#1F3A5F', '#2F5D50', '#7A2E2A', '#5B3F73', '#3A3A3A'];
+import { uid } from './cv';
+import { DEFAULT_COLORS } from './templates/registry';
 
 // Datos de ejemplo (persona ficticia, ADR-0013) para que la primera vista no
 // esté vacía. Hay una versión por idioma; la app usa la del idioma activo.
@@ -210,24 +180,6 @@ export function sampleLangOf(data: CvData): Lang | null {
   return (Object.keys(SAMPLE_JSON) as Lang[]).find((l) => SAMPLE_JSON[l] === json) ?? null;
 }
 
-export const EMPTY_DATA: CvData = {
-  photo: null,
-  hidePhoto: false,
-  firstName: '',
-  lastName: '',
-  title: '',
-  profile: '',
-  email: '',
-  phone: '',
-  city: '',
-  links: [],
-  experience: [],
-  education: [],
-  skills: [],
-  languages: [],
-  note: '',
-};
-
 export const initialState = (lang: Lang): AppState => ({
   version: 1,
   template: 'columna',
@@ -236,37 +188,3 @@ export const initialState = (lang: Lang): AppState => ({
   isSample: true,
   fileName: 'my-CV.pdf',
 });
-
-export const blankExperience = () => ({
-  id: uid(), role: '', company: '', city: '', start: '', end: '', current: false, description: '', achievements: [] as string[],
-});
-export const blankEducation = () => ({ id: uid(), institution: '', degree: '', start: '', end: '', description: '' });
-export const blankSkill = () => ({ id: uid(), name: '', level: 70 });
-export const blankLanguage = () => ({ id: uid(), name: '', level: 70, label: '' });
-export const blankLink = () => ({ id: uid(), label: '', value: '' });
-
-/**
- * Periodo "inicio — fin" de una experiencia o estudio: "2021 — actual",
- * "mar 2019 — dic 2021" o una sola fecha. `present` = palabra para "actual";
- * `format` = cómo muestra las fechas la plantilla (ver dates.ts).
- */
-export function period(start: string, end: string, current = false, present = 'actual', format?: DateFormat) {
-  const f = (v: string) => (format ? formatDate(v, format.lang, format.style) : v.trim());
-  const s = start ? f(start) : '';
-  const e = current ? present : end ? f(end) : '';
-  if (s && e && s !== e) return `${s} — ${e}`;
-  return s || e || '';
-}
-
-export function fullName(d: CvData) {
-  return [d.firstName, d.lastName].filter(Boolean).join(' ');
-}
-
-export function suggestFileName(d: CvData) {
-  const base = fullName(d)
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-zA-Z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-  return `${base || 'Mi'}-CV.pdf`;
-}

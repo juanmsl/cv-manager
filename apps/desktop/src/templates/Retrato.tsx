@@ -1,5 +1,7 @@
-import { fullName, period } from '../sample';
+import { fullName } from '../cv';
+import { period } from '../dates';
 import { CvPhoto, hl, initials, type TemplateProps, dateFormat, Rich } from './shared';
+import './Retrato.css';
 
 function Ring({ level }: { level: number }) {
   const r = 24;

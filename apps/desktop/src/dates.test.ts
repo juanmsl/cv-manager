@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, parseDate, toISO, weekdayNames } from './dates';
-import { period } from './sample';
+import { formatDate, parseDate, period, toISO, weekdayNames } from './dates';
 
 describe('parseDate', () => {
   it('reads each precision', () => {

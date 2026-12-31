@@ -5,7 +5,7 @@ import { useDocument } from './document';
 import { useLatest } from './hooks';
 import { LANGS, useT, type Lang } from './i18n';
 import { useCv } from './state';
-import { TEMPLATES } from './sample';
+import { TEMPLATES } from './templates/registry';
 import type { Step, TemplateId } from './types';
 import { Segmented } from './components/ui';
 import { CvPage } from './templates/CvPage';

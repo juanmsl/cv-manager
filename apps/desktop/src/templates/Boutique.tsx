@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { period } from '../sample';
 import { CvPhoto, hl, type TemplateProps, dateFormat, Rich } from './shared';
-import { formatDate, type DateFormat } from '../dates';
+import { formatDate, period, type DateFormat } from '../dates';
 import { Achievements, contactItems, linkItems } from './parts';
 import './Boutique.css';
 

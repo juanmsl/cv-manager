@@ -46,7 +46,7 @@ Run `pnpm lint` and `pnpm typecheck` before saying a change is done (see Working
 
 - `electron/`: main process (`main.ts`: window, menu, `.cv` files, PDF export with `printToPDF`), `preload.ts` (`window.cvApi`), `updater.ts` (in-app updates from GitHub releases, ADR-0025), `i18n.ts` (native menu and dialog strings). `shared/api.ts` holds the types of `window.cvApi`. It is built into `dist-electron/`; restart `pnpm dev:desktop` after editing it.
 - `src/views/`: the three steps, Template (`TemplateSelector`), Details (`Editor` + `sections`) and Export.
-- `src/templates/`: the ten templates, measured in pt so the preview matches the PDF. They all read the same `CvData` (`src/types.ts`, ADR-0006). The list is `TEMPLATES` in `src/sample.ts`. Reference mockups are in `cv-templates/`.
+- `src/templates/`: the ten templates, measured in pt so the preview matches the PDF. They all read the same `CvData` (`src/types.ts`, ADR-0006). They are declared in `src/templates/registry.ts`. Reference mockups are in `cv-templates/`.
 - The PDF is always one page: Letter width, growing downward when needed (ADR-0007).
 - Dates are partial ISO strings (year, year-month or full date). Each template formats them with `src/dates.ts`. Descriptions are Markdown edited with Tiptap (`RichField`) and rendered with `<Rich>` (marked + DOMPurify) (ADR-0024).
 - i18n: `src/i18n/es.ts` is the base. `en.ts` and `pt.ts` must have the same keys. The default and fallback language is English (ADR-0010).

@@ -1,0 +1,39 @@
+/* Foto */
+.photo-editor {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.photo-drop {
+  width: 120px;
+  height: 150px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px dashed var(--line-field);
+  background: var(--bg-window);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 11px;
+  padding: 0;
+  cursor: default;
+}
+.photo-drop.has-photo {
+  border-style: solid;
+}
+.photo-drop.is-over {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+.photo-drop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
