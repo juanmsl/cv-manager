@@ -98,7 +98,7 @@ The updater compares the latest GitHub release with the installed version, downl
 
 ## Website
 
-Astro 5 with static output ([ADR-0018](decisions.md#adr-0018)). Paths are relative to `apps/website`.
+Astro 7 with static output ([ADR-0018](decisions.md#adr-0018)). Paths are relative to `apps/website`.
 
 | Path | Contents |
 | --- | --- |
