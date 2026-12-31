@@ -1,50 +1,53 @@
 // Proceso principal de Electron: ventana nativa de macOS, menú,
 // archivos .cv y exportación a PDF.
-const { app, BrowserWindow, ipcMain, dialog, Menu, shell, session } = require('electron');
-const path = require('node:path');
-const { pathToFileURL } = require('node:url');
-const fs = require('node:fs/promises');
-const { LANGS, pickLang, makeT } = require('./i18n.cjs');
-const updater = require('./updater.cjs');
-const { isExternal, isAppPage } = require('./links.cjs');
+import { app, BrowserWindow, ipcMain, dialog, Menu, shell, session, type MenuItemConstructorOptions } from 'electron';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import fs from 'node:fs/promises';
+import type { CvFilePayload, ExportPdfOptions, ExportPdfResult, Lang, SaveFileOptions, SaveFileResult, UnsavedChoice, WindowState } from '../shared/api';
+import { LANGS, pickLang, makeT } from './i18n';
+import * as updater from './updater';
+import { isExternal, isAppPage } from './links';
+
+const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 // La app no guarda nada por su cuenta: cada vez que se abre empieza con los
 // datos de ejemplo y en el idioma del sistema. Estos archivos son de versiones
 // anteriores y se borran al arrancar.
 const OLD_FILES = () => ['cv.json', 'cv.json.tmp', 'prefs.json'].map((f) => path.join(app.getPath('userData'), f));
-let win;
+let win: BrowserWindow | undefined;
 // Cambios sin guardar en la interfaz (para preguntar antes de cerrar).
 let docDirty = false;
 let allowClose = false;
 let quitting = false;
 let pendingQuit = false;
 // Idioma del menú y los diálogos: el del sistema hasta que la interfaz avise.
-let lang = 'en';
+let lang: Lang = 'en';
 let t = makeT(lang);
 let rendererReady = false;
 // Archivo .cv recibido antes de que la interfaz esté lista (p. ej. al abrir la
 // app con doble clic sobre el archivo).
-let pendingFile = process.argv.find((a) => a.toLowerCase().endsWith('.cv')) || null;
+let pendingFile: string | null = process.argv.find((a) => a.toLowerCase().endsWith('.cv')) || null;
 
 // Files the person opened or saved with a system dialog or from Finder. The
 // interface can only overwrite these without asking again.
-const knownFiles = new Set();
+const knownFiles = new Set<string>();
 
-async function readCvFile(filePath) {
+async function readCvFile(filePath: string): Promise<CvFilePayload> {
   const content = await fs.readFile(filePath, 'utf8');
   knownFiles.add(filePath);
   app.addRecentDocument(filePath);
   return { path: filePath, name: path.basename(filePath), content };
 }
 
-async function deliverFile(filePath) {
+async function deliverFile(filePath: string) {
   try {
     const file = await readCvFile(filePath);
     send('file:open', file);
-    if (win.isMinimized()) win.restore();
-    win.focus();
+    if (win?.isMinimized()) win.restore();
+    win?.focus();
   } catch (err) {
-    dialog.showErrorBox(t('openError'), `${path.basename(filePath)}: ${err.message}`);
+    dialog.showErrorBox(t('openError'), `${path.basename(filePath)}: ${message(err)}`);
   }
 }
 
@@ -59,7 +62,7 @@ app.on('open-file', (event, filePath) => {
 });
 
 function createWindow() {
-  win = new BrowserWindow({
+  const w = new BrowserWindow({
     width: 1280,
     height: 800,
     minWidth: 1100,
@@ -76,78 +79,81 @@ function createWindow() {
     },
   });
 
-  win.once('ready-to-show', () => win.show());
+  win = w;
+  w.once('ready-to-show', () => w.show());
   docDirty = false;
   allowClose = false;
   // Con cambios sin guardar, la interfaz pregunta antes de cerrar.
-  win.on('close', (e) => {
+  w.on('close', (e) => {
     if (!docDirty || allowClose) return;
     e.preventDefault();
     pendingQuit = quitting; // ⌘Q: si se confirma, después se sale de la app
     quitting = false;
     send('menu', 'close-request');
   });
-  win.on('closed', () => {
+  w.on('closed', () => {
     rendererReady = false;
   });
 
   // Los enlaces externos se abren en el navegador, nunca dentro de la app.
   const appUrl = process.env.VITE_DEV_SERVER_URL || pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href;
-  const openOutside = (url) => {
+  const openOutside = (url: string) => {
     if (isExternal(url)) shell.openExternal(url);
   };
-  win.webContents.setWindowOpenHandler(({ url }) => {
+  w.webContents.setWindowOpenHandler(({ url }) => {
     openOutside(url);
     return { action: 'deny' };
   });
   // A page loaded in this window would get window.cvApi and discard the open CV.
-  win.webContents.on('will-navigate', (event) => {
+  w.webContents.on('will-navigate', (event) => {
     if (isAppPage(event.url, appUrl)) return;
     event.preventDefault();
     openOutside(event.url);
   });
 
-  win.loadURL(appUrl);
+  w.loadURL(appUrl);
 }
 
-function send(channel, payload) {
+function send(channel: string, payload: unknown) {
   if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
 }
 
 function buildMenu() {
   const isMac = process.platform === 'darwin';
-  const template = [
-    ...(isMac
-      ? [
-          {
-            label: app.name,
-            submenu: [
-              { role: 'about', label: t('about') },
-              { type: 'separator' },
-              { label: t('checkUpdates'), click: () => updater.check({ manual: true }) },
-              {
-                label: t('autoUpdate'),
-                type: 'checkbox',
-                checked: updater.getState().auto,
-                click: (item) => updater.setAuto(item.checked),
-              },
-              { type: 'separator' },
-              { role: 'services', label: t('services') },
-              { type: 'separator' },
-              { role: 'hide', label: t('hide') },
-              { role: 'hideOthers', label: t('hideOthers') },
-              { role: 'unhide', label: t('showAll') },
-              { type: 'separator' },
-              { role: 'quit', label: t('quit') },
-            ],
-          },
-        ]
-      : []),
+  const appMenu: MenuItemConstructorOptions = {
+    label: app.name,
+    submenu: [
+      { role: 'about', label: t('about') },
+      { type: 'separator' },
+      { label: t('checkUpdates'), click: () => updater.check({ manual: true }) },
+      {
+        label: t('autoUpdate'),
+        type: 'checkbox',
+        checked: updater.getState().auto,
+        click: (item) => updater.setAuto(item.checked),
+      },
+      { type: 'separator' },
+      { role: 'services', label: t('services') },
+      { type: 'separator' },
+      { role: 'hide', label: t('hide') },
+      { role: 'hideOthers', label: t('hideOthers') },
+      { role: 'unhide', label: t('showAll') },
+      { type: 'separator' },
+      { role: 'quit', label: t('quit') },
+    ],
+  };
+  const recentMenu: MenuItemConstructorOptions = {
+    role: 'recentDocuments',
+    label: t('openRecent'),
+    submenu: [{ role: 'clearRecentDocuments', label: t('clearRecent') }],
+  };
+  const template: MenuItemConstructorOptions[] = [
+    ...(isMac ? [appMenu] : []),
     {
       label: t('file'),
       submenu: [
         { label: t('open'), accelerator: 'CmdOrCtrl+O', click: () => send('menu', 'open') },
-        ...(isMac ? [{ role: 'recentDocuments', label: t('openRecent'), submenu: [{ role: 'clearRecentDocuments', label: t('clearRecent') }] }] : []),
+        ...(isMac ? [recentMenu] : []),
         { type: 'separator' },
         { label: t('save'), accelerator: 'CmdOrCtrl+S', click: () => send('menu', 'save') },
         { label: t('saveAs'), accelerator: 'Shift+CmdOrCtrl+S', click: () => send('menu', 'save-as') },
@@ -192,7 +198,7 @@ function buildMenu() {
 async function clearStoredData() {
   for (const f of OLD_FILES()) await fs.rm(f, { force: true }).catch(() => {});
   await session.defaultSession
-    .clearStorageData({ storages: ['localstorage', 'indexdb', 'websql', 'cachestorage', 'serviceworkers', 'filesystem', 'shadercache'] })
+    .clearStorageData({ storages: ['localstorage', 'indexdb', 'cachestorage', 'serviceworkers', 'filesystem', 'shadercache'] })
     .catch(() => {});
 }
 
@@ -200,7 +206,8 @@ async function clearStoredData() {
 // El renderer pone la página del CV en modo impresión (CSS @media print);
 // aquí se imprime la ventana a PDF en una sola hoja: ancho Carta y el alto
 // del contenido (mínimo Carta).
-ipcMain.handle('pdf:export', async (_e, { fileName, heightPt }) => {
+ipcMain.handle('pdf:export', async (_e, { fileName, heightPt }: ExportPdfOptions): Promise<ExportPdfResult> => {
+  if (!win) return { ok: false, canceled: true };
   const { canceled, filePath } = await dialog.showSaveDialog(win, {
     title: t('exportTitle'),
     defaultPath: path.join(app.getPath('documents'), fileName || 'CV.pdf'),
@@ -212,13 +219,13 @@ ipcMain.handle('pdf:export', async (_e, { fileName, heightPt }) => {
     const pdf = await win.webContents.printToPDF({
       pageSize: { width: 8.5, height: Math.max(11, Number(heightPt) / 72 || 11) }, // pulgadas
       printBackground: true,
-      margins: { marginType: 'none' },
+      margins: { top: 0, bottom: 0, left: 0, right: 0 },
       preferCSSPageSize: true,
     });
     await fs.writeFile(filePath, pdf);
     return { ok: true, filePath };
   } catch (err) {
-    return { ok: false, error: String(err && err.message ? err.message : err) };
+    return { ok: false, error: message(err) };
   }
 });
 
@@ -233,12 +240,13 @@ ipcMain.handle('file:take-pending', async () => {
   try {
     return await readCvFile(filePath);
   } catch (err) {
-    dialog.showErrorBox(t('openError'), `${path.basename(filePath)}: ${err.message}`);
+    dialog.showErrorBox(t('openError'), `${path.basename(filePath)}: ${message(err)}`);
     return null;
   }
 });
 
-ipcMain.handle('file:open-dialog', async () => {
+ipcMain.handle('file:open-dialog', async (): Promise<CvFilePayload | null> => {
+  if (!win) return null;
   const { canceled, filePaths } = await dialog.showOpenDialog(win, {
     title: t('openTitle'),
     filters: cvFilters(),
@@ -248,8 +256,9 @@ ipcMain.handle('file:open-dialog', async () => {
   return readCvFile(filePaths[0]);
 });
 
-ipcMain.handle('file:save', async (_e, { path: target, content, suggestedName }) => {
-  let filePath = knownFiles.has(target) ? target : null;
+ipcMain.handle('file:save', async (_e, { path: target, content, suggestedName }: SaveFileOptions): Promise<SaveFileResult> => {
+  if (!win) return { ok: false };
+  let filePath = target && knownFiles.has(target) ? target : null;
   if (!filePath) {
     const res = await dialog.showSaveDialog(win, {
       title: t('saveTitle'),
@@ -267,11 +276,12 @@ ipcMain.handle('file:save', async (_e, { path: target, content, suggestedName })
     app.addRecentDocument(filePath);
     return { ok: true, path: filePath, name: path.basename(filePath) };
   } catch (err) {
-    return { ok: false, error: String(err && err.message ? err.message : err) };
+    return { ok: false, error: message(err) };
   }
 });
 
-ipcMain.handle('file:confirm-unsaved', async (_e, name) => {
+ipcMain.handle('file:confirm-unsaved', async (_e, name: string): Promise<UnsavedChoice> => {
+  if (!win) return 'cancel';
   const { response } = await dialog.showMessageBox(win, {
     type: 'warning',
     buttons: [t('btnSave'), t('btnDontSave'), t('btnCancel')],
@@ -280,12 +290,12 @@ ipcMain.handle('file:confirm-unsaved', async (_e, name) => {
     message: t('confirmSave', { name }),
     detail: t('confirmDetail'),
   });
-  return ['save', 'discard', 'cancel'][response];
+  return (['save', 'discard', 'cancel'] as const)[response] ?? 'cancel';
 });
 
 // Título de la ventana, archivo representado (icono en la barra) y punto de
 // "editado" en el botón rojo de macOS.
-ipcMain.on('win:state', (_e, { path: filePath, name, dirty }) => {
+ipcMain.on('win:state', (_e, { path: filePath, name, dirty }: WindowState) => {
   docDirty = Boolean(dirty);
   if (!win || win.isDestroyed()) return;
   win.setTitle(name ? `${name} — CV Manager` : 'CV Manager');
@@ -307,22 +317,22 @@ app.on('before-quit', () => {
   quitting = true;
 });
 
-ipcMain.handle('pdf:reveal', (_e, filePath) => shell.showItemInFolder(filePath));
+ipcMain.handle('pdf:reveal', (_e, filePath: string) => shell.showItemInFolder(filePath));
 
-// --- Actualizaciones (updater.cjs) -------------------------------------------
+// --- Actualizaciones (updater.ts) -------------------------------------------
 ipcMain.handle('update:state', () => updater.getState());
 ipcMain.handle('update:check', () => updater.check({ manual: true }));
 ipcMain.handle('update:download', () => updater.download());
 ipcMain.handle('update:install', () => updater.installNow());
 ipcMain.handle('update:later', () => updater.later());
-ipcMain.handle('update:auto', (_e, auto) => {
+ipcMain.handle('update:auto', (_e, auto: boolean) => {
   updater.setAuto(auto);
   buildMenu();
 });
 app.on('will-quit', () => updater.applyOnQuit());
 
 // La interfaz avisa el idioma elegido: se reconstruye el menú.
-ipcMain.on('app:set-lang', (_e, l) => {
+ipcMain.on('app:set-lang', (_e, l: string) => {
   const next = pickLang(l);
   if (next === lang) return;
   lang = next;
@@ -335,7 +345,7 @@ app.whenReady().then(async () => {
   // En desarrollo (pnpm dev) el Dock muestra el icono de Electron; usamos el nuestro.
   if (!app.isPackaged && process.platform === 'darwin') {
     try {
-      app.dock.setIcon(path.join(__dirname, '..', 'build', 'icon.png'));
+      app.dock?.setIcon(path.join(__dirname, '..', 'build', 'icon.png'));
     } catch {
       // Sin el PNG (o fuera de macOS) se deja el icono por defecto.
     }

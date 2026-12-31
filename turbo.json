@@ -3,7 +3,7 @@
   "ui": "stream",
   "tasks": {
     "build": {
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**", "dist-electron/**"]
     },
     "dev": {
       "cache": false,

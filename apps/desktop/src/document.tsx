@@ -1,8 +1,9 @@
 // Archivos .cv: guardar el CV en un archivo, abrirlo (también con doble clic
 // desde el Finder) y saber si hay cambios sin guardar.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { CvFilePayload } from '../shared/api';
 import { useCv } from './state';
-import { hashDoc, isDirty, parseCvFile, serialize, suggestedName, type CvFilePayload } from './cvFile';
+import { hashDoc, isDirty, parseCvFile, serialize, suggestedName } from './cvFile';
 import { useLatest } from './hooks';
 import { useT } from './i18n';
 

@@ -1,22 +1,9 @@
-// Aviso de actualizaciones (electron/updater.cjs, ADR-0025): nueva versión
+// Aviso de actualizaciones (electron/updater.ts, ADR-0025): nueva versión
 // disponible, progreso de descarga, lista para instalar y errores.
 import { useEffect, useState, type ReactNode } from 'react';
 import { PiX } from 'react-icons/pi';
+import type { UpdateState } from '../../shared/api';
 import { useT } from '../i18n';
-
-export type UpdateStatus = 'idle' | 'checking' | 'up-to-date' | 'available' | 'downloading' | 'ready' | 'manual' | 'error';
-export interface UpdateState {
-  status: UpdateStatus;
-  current: string;
-  auto: boolean;
-  version?: string;
-  latest?: string;
-  progress?: number;
-  error?: string;
-  manual?: boolean;
-  notesUrl?: string;
-  canInstall?: boolean;
-}
 
 export function UpdateToast() {
   const { t } = useT();

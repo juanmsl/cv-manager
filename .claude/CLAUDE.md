@@ -44,7 +44,7 @@ Run `pnpm lint` and `pnpm typecheck` before saying a change is done (see Working
 
 ## Desktop app (`apps/desktop`)
 
-- `electron/`: main process (`main.cjs`: window, menu, `.cv` files, PDF export with `printToPDF`), `preload.cjs` (`window.cvApi`), `updater.cjs` (in-app updates from GitHub releases, ADR-0025), `i18n.cjs` (native menu and dialog strings).
+- `electron/`: main process (`main.ts`: window, menu, `.cv` files, PDF export with `printToPDF`), `preload.ts` (`window.cvApi`), `updater.ts` (in-app updates from GitHub releases, ADR-0025), `i18n.ts` (native menu and dialog strings). `shared/api.ts` holds the types of `window.cvApi`. It is built into `dist-electron/`; restart `pnpm dev:desktop` after editing it.
 - `src/views/`: the three steps, Template (`TemplateSelector`), Details (`Editor` + `sections`) and Export.
 - `src/templates/`: the ten templates, measured in pt so the preview matches the PDF. They all read the same `CvData` (`src/types.ts`, ADR-0006). The list is `TEMPLATES` in `src/sample.ts`. Reference mockups are in `cv-templates/`.
 - The PDF is always one page: Letter width, growing downward when needed (ADR-0007).

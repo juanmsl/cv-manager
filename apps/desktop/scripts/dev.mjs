@@ -2,7 +2,7 @@
 // Si el puerto 5173 está ocupado, Vite usa el siguiente libre.
 import { createRequire } from 'node:module';
 import { spawn, spawnSync } from 'node:child_process';
-import { createServer } from 'vite';
+import { build, createServer } from 'vite';
 
 const require = createRequire(import.meta.url);
 
@@ -17,6 +17,9 @@ try {
   console.error('\n✖ Electron no está instalado. Ejecuta:  pnpm reparar:electron\n');
   process.exit(1);
 }
+
+// Proceso principal y preload (electron/*.ts → dist-electron/). Tras editarlos hay que reiniciar.
+await build({ configFile: 'vite.electron.config.mts', logLevel: 'warn' });
 
 const server = await createServer({
   server: { host: '127.0.0.1', port: 5173, strictPort: false },

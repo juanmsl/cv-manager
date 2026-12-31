@@ -8,6 +8,7 @@ How the repository is organized and how work gets from a branch to users.
 apps/
   desktop/          Electron app (@cv-manager/desktop)
     electron/       main process, preload, updater, native strings
+    shared/         types shared by the interface and the main process
     src/            React interface and CV templates
     scripts/        Electron install, development launcher, ad-hoc signing
     build/          app and document icons

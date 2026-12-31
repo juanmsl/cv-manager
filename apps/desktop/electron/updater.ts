@@ -9,37 +9,54 @@
 //   4. Al salir de la app, un script reemplaza la app instalada por la nueva (y la
 //      vuelve a abrir si se pidió reiniciar). Si algo falla, restaura la anterior.
 // Solo se consulta GitHub: no se envía ningún dato del CV ni de la persona.
-const { app, net, shell } = require('electron');
-const path = require('node:path');
-const fs = require('node:fs');
-const fsp = require('node:fs/promises');
-const crypto = require('node:crypto');
-const { execFile, spawn } = require('node:child_process');
-const { promisify } = require('node:util');
+import { app, net, shell } from 'electron';
+import path from 'node:path';
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import crypto from 'node:crypto';
+import { execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
+import type { UpdateState } from '../shared/api';
+import { newer } from './versions';
+
+interface Release {
+  version: string;
+  url: string;
+  dmg: { name: string; url: string; size: number };
+  sums: string | null;
+  dmgPath?: string;
+}
+interface GitHubRelease {
+  tag_name?: string;
+  html_url: string;
+  assets?: { name: string; browser_download_url: string; size: number }[];
+}
+interface Prefs {
+  auto?: boolean;
+}
 
 const run = promisify(execFile);
 const REPO = 'juanmsl/cv-manager';
 const API = `https://api.github.com/repos/${REPO}/releases/latest`;
 const CHECK_EVERY = 6 * 60 * 60 * 1000; // 6 h mientras la app está abierta
 
-let state = { status: 'idle', current: app.getVersion(), auto: false };
-let listener = () => {};
-let release = null; // { version, url, dmg: { name, url, size }, sums }
-let staged = null; // ruta a "CV Manager.app" lista para instalar
+let state: UpdateState = { status: 'idle', current: app.getVersion(), auto: false };
+let listener: (s: UpdateState) => void = () => {};
+let release: Release | null = null;
+let staged: string | null = null; // ruta a "CV Manager.app" lista para instalar
 let installOnQuit = false;
 let relaunch = false;
-let timer = null;
 
 // --- Preferencias (solo la opción "Actualizar automáticamente") -------------
 const prefsFile = () => path.join(app.getPath('userData'), 'updates.json');
-function loadPrefs() {
+function loadPrefs(): Prefs {
   try {
     return JSON.parse(fs.readFileSync(prefsFile(), 'utf8'));
   } catch {
     return {};
   }
 }
-function savePrefs(prefs) {
+function savePrefs(prefs: Prefs) {
   try {
     fs.writeFileSync(prefsFile(), JSON.stringify(prefs));
   } catch {
@@ -47,22 +64,11 @@ function savePrefs(prefs) {
   }
 }
 
-function set(patch) {
+const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
+function set(patch: Partial<UpdateState>) {
   state = { ...state, ...patch };
   listener(state);
-}
-
-// --- Versiones ----------------------------------------------------------------
-function parse(v) {
-  const m = /^v?(\d+)\.(\d+)(?:\.(\d+))?/.exec(String(v || ''));
-  return m ? m.slice(1).map((n) => Number(n || 0)) : null;
-}
-function newer(a, b) {
-  const x = parse(a);
-  const y = parse(b);
-  if (!x || !y) return false;
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
-  return false;
 }
 
 /** Ruta de "CV Manager.app" en ejecución, o null en desarrollo. */
@@ -75,7 +81,7 @@ function bundlePath() {
 const headers = () => ({ 'User-Agent': `CV-Manager/${app.getVersion()}`, Accept: 'application/vnd.github+json' });
 
 // --- 1. Buscar ----------------------------------------------------------------
-async function check({ manual = false } = {}) {
+export async function check({ manual = false } = {}) {
   if (['checking', 'downloading'].includes(state.status)) return state;
   if (state.status === 'ready') {
     if (manual) listener({ ...state, manual: true });
@@ -85,7 +91,7 @@ async function check({ manual = false } = {}) {
   try {
     const res = await net.fetch(API, { headers: headers() });
     if (!res.ok) throw new Error(`GitHub ${res.status}`);
-    const json = await res.json();
+    const json = (await res.json()) as GitHubRelease;
     const version = String(json.tag_name || '').replace(/^v/, '');
     const assets = json.assets || [];
     const dmg =
@@ -107,13 +113,13 @@ async function check({ manual = false } = {}) {
     if (state.auto) download();
     return state;
   } catch (err) {
-    set({ status: manual ? 'error' : 'idle', manual, error: String(err.message || err) });
+    set({ status: manual ? 'error' : 'idle', manual, error: message(err) });
     return state;
   }
 }
 
 // --- 2 y 3. Descargar, verificar y preparar -------------------------------------
-async function download() {
+export async function download() {
   if (!release || ['downloading', 'ready'].includes(state.status)) return state;
   const dir = path.join(app.getPath('temp'), `cv-manager-update-${release.version}`);
   const dmgPath = path.join(dir, release.dmg.name);
@@ -137,14 +143,14 @@ async function download() {
       if (done) break;
       hash.update(value);
       got += value.length;
-      if (!out.write(value)) await new Promise((r) => out.once('drain', r));
+      if (!out.write(value)) await new Promise<void>((r) => out.once('drain', () => r()));
       const pct = total ? Math.floor((got / total) * 100) : 0;
       if (pct !== lastPct) {
         lastPct = pct;
         set({ progress: pct });
       }
     }
-    await new Promise((resolve, reject) => out.end((err) => (err ? reject(err) : resolve())));
+    await new Promise<void>((resolve, reject) => out.end((err?: Error | null) => (err ? reject(err) : resolve())));
     const digest = hash.digest('hex');
 
     // Integridad: el hash debe estar en el SHA256SUMS.txt del mismo release
@@ -156,7 +162,7 @@ async function download() {
 
     // Copiar la app desde el .dmg
     await run('hdiutil', ['attach', '-nobrowse', '-noautoopen', '-readonly', '-mountpoint', mount, dmgPath]);
-    let appName;
+    let appName: string | undefined;
     try {
       appName = (await fsp.readdir(mount)).find((f) => f.endsWith('.app'));
       if (!appName) throw new Error('no .app');
@@ -165,7 +171,7 @@ async function download() {
       await run('hdiutil', ['detach', mount, '-force']).catch(() => {});
     }
     const newApp = path.join(dir, appName);
-    const plist = async (key) =>
+    const plist = async (key: string) =>
       (await run('/usr/libexec/PlistBuddy', ['-c', `Print ${key}`, path.join(newApp, 'Contents', 'Info.plist')])).stdout.trim();
     const version = await plist('CFBundleShortVersionString');
     if (version !== release.version) throw new Error(`versión ${version}`);
@@ -180,21 +186,16 @@ async function download() {
     set({ status: 'ready', progress: 100, canInstall: Boolean(bundlePath()) });
     return state;
   } catch (err) {
-    set({ status: 'error', error: String(err.message || err) });
+    set({ status: 'error', error: message(err) });
     return state;
   }
 }
 
 // --- 4. Instalar ------------------------------------------------------------------
-/** ¿Se puede reemplazar la app instalada? (no en desarrollo, ni desde el .dmg, ni sin permisos) */
-async function canReplace() {
-  return canReplaceSync();
-}
-
 /** Reinicia ahora para actualizar. Si no se puede reemplazar, abre el instalador. */
-async function installNow() {
+export async function installNow() {
   if (state.status !== 'ready' || !staged) return state;
-  if (!(await canReplace())) {
+  if (!canReplace()) {
     if (release && release.dmgPath) shell.openPath(release.dmgPath);
     installOnQuit = false;
     set({ status: 'manual' });
@@ -206,7 +207,8 @@ async function installNow() {
   return state;
 }
 
-function canReplaceSync() {
+/** ¿Se puede reemplazar la app instalada? (no en desarrollo, ni desde el .dmg, ni sin permisos) */
+function canReplace() {
   const target = bundlePath();
   if (!target || target.startsWith('/Volumes/')) return false;
   try {
@@ -220,9 +222,10 @@ function canReplaceSync() {
 
 /** Llamado en 'will-quit' (síncrono): deja corriendo un script que reemplaza la app
  *  cuando este proceso termina y, si se pidió, la vuelve a abrir. */
-function applyOnQuit() {
-  if (!installOnQuit || !staged || !canReplaceSync()) return;
+export function applyOnQuit() {
+  if (!installOnQuit || !staged || !canReplace()) return;
   const target = bundlePath();
+  if (!target) return;
   const script = path.join(path.dirname(staged), 'install.sh');
   fs.writeFileSync(
     script,
@@ -250,36 +253,22 @@ if [ "$RELAUNCH" = "1" ]; then open "$TARGET"; fi
   installOnQuit = false;
 }
 
-function later() {
-  if (state.status === 'available') set({ status: 'idle', dismissed: release && release.version });
+export function later() {
+  if (state.status === 'available') set({ status: 'idle', dismissed: release?.version });
 }
 
-function setAuto(auto) {
+export function setAuto(auto: boolean) {
   savePrefs({ ...loadPrefs(), auto: Boolean(auto) });
   set({ auto: Boolean(auto) });
   if (auto && state.status === 'available') download();
 }
 
 /** Arranca: lee la preferencia y busca al abrir y cada 6 h. */
-function start(onState) {
+export function start(onState: (s: UpdateState) => void) {
   listener = onState;
   state.auto = Boolean(loadPrefs().auto);
   setTimeout(() => check(), 4000);
-  timer = setInterval(() => check(), CHECK_EVERY);
+  setInterval(() => check(), CHECK_EVERY);
 }
 
-function stop() {
-  if (timer) clearInterval(timer);
-}
-
-module.exports = {
-  start,
-  stop,
-  check,
-  download,
-  installNow,
-  applyOnQuit,
-  later,
-  setAuto,
-  getState: () => state,
-};
+export const getState = () => state;

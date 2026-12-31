@@ -1,32 +1,12 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import type { CvApi } from '../shared/api';
 import type { AppState, CvData } from './types';
 import { EMPTY_DATA, initialState, sampleData, suggestFileName } from './sample';
 import { detectLang, type Lang } from './i18n';
 
 declare global {
   interface Window {
-    cvApi?: {
-      closeWindow: () => void;
-      exportPdf: (opts: { fileName: string; heightPt: number }) => Promise<{ ok: boolean; canceled?: boolean; filePath?: string; error?: string }>;
-      reveal: (filePath: string) => Promise<void>;
-      onMenu: (cb: (action: string) => void) => () => void;
-      saveFile: (opts: { path?: string; content: string; suggestedName: string }) => Promise<{ ok: boolean; path?: string; name?: string; error?: string }>;
-      openFile: () => Promise<{ path: string; name: string; content: string } | null>;
-      takePendingFile: () => Promise<{ path: string; name: string; content: string } | null>;
-      onOpenFile: (cb: (file: { path: string; name: string; content: string }) => void) => () => void;
-      confirmUnsaved: (name: string) => Promise<'save' | 'discard' | 'cancel'>;
-      setWindowState: (s: { path: string; name: string; dirty: boolean }) => void;
-      setLanguage: (lang: string) => void;
-      updates?: {
-        getState: () => Promise<import('./components/UpdateToast').UpdateState>;
-        check: () => Promise<unknown>;
-        download: () => Promise<unknown>;
-        install: () => Promise<unknown>;
-        later: () => Promise<unknown>;
-        setAuto: (auto: boolean) => Promise<unknown>;
-        onState: (cb: (s: import('./components/UpdateToast').UpdateState) => void) => () => void;
-      };
-    };
+    cvApi?: CvApi;
   }
 }
 
