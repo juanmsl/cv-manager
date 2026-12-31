@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - packages/*
 
 # electron-builder packages better with a flat node_modules (no symlinks).
 nodeLinker: hoisted

@@ -35,8 +35,8 @@ const year = new Date().getFullYear();
 
 <style>
   .foot {
-    border-top: 0.5px solid var(--sep);
-    background: var(--sidebar);
+    border-top: 0.5px solid var(--line-separator);
+    background: var(--bg-sidebar);
   }
   .row {
     display: flex;
@@ -45,7 +45,7 @@ const year = new Date().getFullYear();
     gap: 16px 32px;
     padding-block: 28px;
     font-size: 13px;
-    color: var(--ink-2);
+    color: var(--text-secondary);
   }
   .brand {
     display: inline-flex;
@@ -70,11 +70,11 @@ const year = new Date().getFullYear();
   }
   a:hover,
   button:hover {
-    color: var(--ink);
+    color: var(--text-primary);
     text-decoration: underline;
   }
   button[aria-pressed='true'] {
-    color: var(--ink);
+    color: var(--text-primary);
     font-weight: 600;
   }
 </style>

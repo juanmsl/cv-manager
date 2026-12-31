@@ -1,6 +1,6 @@
 # Architecture
 
-Two independent apps in one repository. They share the brand and the release link, not code.
+Two independent apps in one repository. They share the brand, through the design tokens in `packages/tokens` ([ADR-0028](decisions.md#adr-0028)), and the release link, but no other code.
 
 ```mermaid
 flowchart LR
@@ -65,7 +65,7 @@ The window never leaves the app's own page: web and mail links open in the brows
 | `src/components/` | Cards, fields, date picker, rich text editor, dialogs |
 | `src/templates/` | The ten templates, their registry (`registry.ts`) and the page that hosts them |
 | `src/linkedin/` | LinkedIn PDF import |
-| `src/styles/` | Design tokens and interface styles, one file per area; `app.css` sets the order |
+| `src/styles/` | Interface styles, one file per area; `app.css` sets the order, starting with the shared tokens |
 
 State lives in React Context, with no state library. The providers nest in this order: `CvProvider`, `I18nProvider`, `DocumentProvider`.
 
@@ -122,5 +122,5 @@ The page contains the three languages and CSS shows one. An inline script picks 
 | --- | --- |
 | A template's look or the sample data | The images in `apps/website/src/assets/` and the texts in `src/i18n/sample.ts` |
 | The installer name | `apps/desktop/package.json`, `release.yml`, `updater.ts` and `ui.ts` on the website |
-| Design tokens | `apps/desktop/src/styles/app.css`, `apps/website/src/styles/global.css` and [`design.md`](design.md) |
+| Design tokens (`packages/tokens`, used by both apps) | [`design.md`](design.md) |
 | `CvData` | The form, the LinkedIn import, opening older `.cv` files and every template |

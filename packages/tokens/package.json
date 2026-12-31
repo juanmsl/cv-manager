@@ -1,0 +1,10 @@
+{
+  "name": "@cv-manager/tokens",
+  "version": "0.1.0",
+  "description": "Design tokens shared by the CV Manager app and website.",
+  "private": true,
+  "license": "MIT",
+  "exports": {
+    "./tokens.css": "./tokens.css"
+  }
+}

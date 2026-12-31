@@ -11,6 +11,7 @@ Managed with [Turborepo](https://turbo.build) and [pnpm workspaces](https://pnpm
 | --- | --- | --- | --- |
 | Desktop | [`apps/desktop`](apps/desktop) | Electron, React, Vite, TypeScript | The macOS app. See its [README](apps/desktop/README.md). |
 | Website | [`apps/website`](apps/website) | Astro | Promotional site with the download link. See its [README](apps/website/README.md). |
+| Tokens | [`packages/tokens`](packages/tokens) | CSS | Colors, typefaces and shadows shared by both. |
 
 ## Requirements
 

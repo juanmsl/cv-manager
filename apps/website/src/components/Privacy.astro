@@ -59,19 +59,19 @@ const points = [
     margin: 0;
     padding: 40px 24px 32px;
     border-radius: 20px;
-    background: var(--window);
-    border: 0.5px solid var(--sep);
+    background: var(--bg-window);
+    border: 0.5px solid var(--line-separator);
   }
   figcaption {
     display: grid;
     gap: 2px;
     text-align: center;
     font-size: 13px;
-    color: var(--ink-2);
+    color: var(--text-secondary);
   }
   figcaption strong {
     font-size: 14px;
-    color: var(--ink);
+    color: var(--text-primary);
   }
   .points {
     display: grid;
@@ -84,17 +84,17 @@ const points = [
     gap: 8px;
     align-content: start;
     padding-top: 16px;
-    border-top: 1.5px solid var(--ruled);
+    border-top: 1.5px solid var(--line-ruled);
   }
   .points :global(.p-icon) {
-    color: var(--plum);
+    color: var(--accent);
   }
   h3 {
     font-size: 16px;
     font-weight: 600;
   }
   .points p {
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-size: 15px;
   }
   @media (max-width: 959px) {
